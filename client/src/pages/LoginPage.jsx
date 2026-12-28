@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../context/AuthContext.jsx';
+import WakeNote from '../components/common/WakeNote.jsx';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -53,6 +54,7 @@ export default function LoginPage() {
         <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
           {busy ? 'Logging in…' : 'Log in'}
         </button>
+        <WakeNote waiting={busy} after={4000} />
         <p className="auth-switch">
           New here? <Link to="/signup">Create an account</Link>
         </p>

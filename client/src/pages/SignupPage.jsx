@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../context/AuthContext.jsx';
+import WakeNote from '../components/common/WakeNote.jsx';
 
 // Mapping-driven so adding a signup field is one entry here plus the server's zod schema.
 const FIELDS = [
@@ -64,6 +65,7 @@ export default function SignupPage() {
         <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
           {busy ? 'Creating account…' : 'Create account'}
         </button>
+        <WakeNote waiting={busy} after={4000} />
         <p className="auth-switch">
           Already have an account? <Link to="/login">Log in</Link>
         </p>

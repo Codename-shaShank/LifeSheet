@@ -188,6 +188,22 @@ code {
   color: var(--muted);
 }
 
+.loader-stack {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 340px;
+  padding: 0 16px;
+}
+
+.wake-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+}
+
 /* ───────── Buttons ───────── */
 
 .btn {
