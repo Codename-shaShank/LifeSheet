@@ -32,7 +32,16 @@ function askHidden(question) {
   });
 }
 
-await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 15_000 });
+// The free Atlas tier idles down, and reaching the replica set's primary again can take a while,
+// so this waits far longer than the server does on startup.
+try {
+  await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 60_000 });
+} catch (err) {
+  console.error(`Couldn’t reach MongoDB: ${err.message}`);
+  console.error('The cluster may still be waking up. Wait a few seconds and run it again.');
+  process.exit(1);
+}
+
 try {
   const query = identifier.includes('@') ? { email: identifier } : { username: identifier };
   const user = await User.findOne(query);
