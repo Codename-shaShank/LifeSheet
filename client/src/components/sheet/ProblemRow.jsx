@@ -7,7 +7,7 @@ const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion:
 
 /**
  * Row actions, left to right (as in the reference design):
- *   1. Solution  → problem page (statement + solution + AI chat space)
+ *   1. Solution  → problem page (statement + solution)
  *   2. Platform  → the link from your sheet, opens in a new tab
  *   3. Notes     → notes modal (Difficulty is entered here)
  *   4. Save      → bookmark into "saved"

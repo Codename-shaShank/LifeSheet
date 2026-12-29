@@ -8,22 +8,25 @@ const router = Router();
 router.param('problemId', validateProblemId);
 
 // Just what the listing page needs: flags, plus the difficulty pill and notes indicator.
-const FIELDS = 'problemId done saved hasNotes notes.difficulty -_id';
+const FIELDS = 'problemId done saved revised completedAt revisedAt hasNotes notes.difficulty -_id';
 
 const toRow = (d) => ({
   problemId: d.problemId,
   done: !!d.done,
   saved: !!d.saved,
+  revised: !!d.revised,
+  doneAt: d.completedAt ?? null,
+  revisedAt: d.revisedAt ?? null,
   hasNotes: !!d.hasNotes,
   difficulty: d.notes?.difficulty ?? '',
 });
 
 const flagsSchema = z
-  .object({ done: z.boolean().optional(), saved: z.boolean().optional() })
+  .object({ done: z.boolean().optional(), saved: z.boolean().optional(), revised: z.boolean().optional() })
   .strict()
-  .refine((o) => o.done !== undefined || o.saved !== undefined, 'Send done and/or saved');
+  .refine((o) => Object.keys(o).length > 0, 'Send done, saved and/or revised');
 
-// All of the user's rows in one response (~60 bytes each; 500 problems ≈ 30 KB).
+// All of the user's rows in one response (~120 bytes each; 500 rows ≈ 60 KB).
 router.get(
   '/',
   asyncHandler(async (req, res) => {
@@ -38,6 +41,7 @@ router.patch(
     const flags = flagsSchema.parse(req.body ?? {});
     const set = { ...flags };
     if (flags.done !== undefined) set.completedAt = flags.done ? new Date() : null;
+    if (flags.revised !== undefined) set.revisedAt = flags.revised ? new Date() : null;
 
     const doc = await UserProblem.upsertFor(req.user.id, req.params.problemId, { $set: set }, FIELDS);
     res.json(toRow(doc));

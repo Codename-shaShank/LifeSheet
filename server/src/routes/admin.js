@@ -11,7 +11,7 @@ router.get(
   asyncHandler(async (_req, res) => {
     const [users, counts] = await Promise.all([
       User.find().select('name username email role createdAt').sort({ createdAt: 1 }).lean(),
-      UserProblem.aggregate([{ $match: { done: true } }, { $group: { _id: '$userId', done: { $sum: 1 } } }]),
+      UserProblem.aggregate([{ $match: { done: true, problemId: { $not: /^cs-/ } } }, { $group: { _id: '$userId', done: { $sum: 1 } } }]),
     ]);
     const doneBy = new Map(counts.map((c) => [String(c._id), c.done]));
 

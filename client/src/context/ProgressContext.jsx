@@ -8,7 +8,15 @@ import { useAuth } from './AuthContext.jsx';
 
 const ProgressContext = createContext(null);
 
-export const EMPTY_ENTRY = Object.freeze({ done: false, saved: false, hasNotes: false, difficulty: '' });
+export const EMPTY_ENTRY = Object.freeze({
+  done: false,
+  saved: false,
+  revised: false, // Core CS topics only
+  doneAt: null,
+  revisedAt: null,
+  hasNotes: false,
+  difficulty: '',
+});
 const initialState = { status: 'idle', byId: {}, error: null };
 
 function reducer(state, action) {
@@ -33,6 +41,9 @@ function reducer(state, action) {
 const toEntry = (row) => ({
   done: !!row.done,
   saved: !!row.saved,
+  revised: !!row.revised,
+  doneAt: row.doneAt ?? null,
+  revisedAt: row.revisedAt ?? null,
   hasNotes: !!row.hasNotes,
   difficulty: row.difficulty ?? '',
 });
@@ -67,10 +78,15 @@ export function ProgressProvider({ children }) {
     };
   }, [userId]);
 
+  // `patch` is sent to the server; timestamps are mirrored locally so "due for revision" updates at once.
   const patchFlags = useCallback(async (id, patch) => {
     const previous = byIdRef.current[id] ?? EMPTY_ENTRY;
-    const rollback = Object.fromEntries(Object.keys(patch).map((k) => [k, previous[k]]));
-    dispatch({ type: 'merge', id, patch });
+    const now = new Date().toISOString();
+    const local = { ...patch };
+    if ('done' in patch) local.doneAt = patch.done ? now : null;
+    if ('revised' in patch) local.revisedAt = patch.revised ? now : null;
+    const rollback = Object.fromEntries(Object.keys(local).map((k) => [k, previous[k]]));
+    dispatch({ type: 'merge', id, patch: local });
 
     const seq = (requestSeq.current.get(id) ?? 0) + 1;
     requestSeq.current.set(id, seq);
@@ -95,6 +111,19 @@ export function ProgressProvider({ children }) {
     [patchFlags],
   );
 
+  // Core CS topics: "Read" is the done flag; un-reading also clears "Revised", revising implies read.
+  const toggleRead = useCallback(
+    (id) => patchFlags(id, byIdRef.current[id]?.done ? { done: false, revised: false } : { done: true }),
+    [patchFlags],
+  );
+  const toggleRevised = useCallback(
+    (id) => {
+      const e = byIdRef.current[id] ?? EMPTY_ENTRY;
+      return patchFlags(id, e.revised ? { revised: false } : e.done ? { revised: true } : { done: true, revised: true });
+    },
+    [patchFlags],
+  );
+
   /** Called by the notes modal after a successful save, so row icons update without a refetch. */
   const setNoteMeta = useCallback((id, meta) => dispatch({ type: 'merge', id, patch: meta }), []);
 
@@ -108,9 +137,11 @@ export function ProgressProvider({ children }) {
       isDone: (id) => byId[id]?.done === true,
       toggleDone,
       toggleSaved,
+      toggleRead,
+      toggleRevised,
       setNoteMeta,
     };
-  }, [state, toggleDone, toggleSaved, setNoteMeta]);
+  }, [state, toggleDone, toggleSaved, toggleRead, toggleRevised, setNoteMeta]);
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }

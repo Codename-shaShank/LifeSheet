@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router';
 import CompanyCard from '../components/prep/CompanyCard.jsx';
 import SheetCard from '../components/prep/SheetCard.jsx';
+import SubjectCard from '../components/prep/SubjectCard.jsx';
 import { collections, companies, loadHub } from '../lib/content.js';
 import { useContent } from '../hooks/useContent.js';
 
@@ -38,9 +39,12 @@ export default function PrepHubPage() {
           </h2>
           <div className="sheet-grid">
             {/* "kind": "companies" sections list every company from content/companies.json. */}
+            {/* "kind": "subjects" sections list Core CS subjects from content/subjects/<id>.json. */}
             {section.kind === 'companies'
               ? companies.map((company) => <CompanyCard key={company.id} company={company} />)
-              : section.sheets.map((card) => <SheetCard key={card.id} card={card} />)}
+              : section.kind === 'subjects'
+                ? section.subjects.map((card) => <SubjectCard key={card.id} card={card} />)
+                : section.sheets.map((card) => <SheetCard key={card.id} card={card} />)}
           </div>
         </section>
       ))}

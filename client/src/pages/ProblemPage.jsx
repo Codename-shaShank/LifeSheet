@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { Bookmark, Check, ExternalLink, FileText, Send, Sparkles, SquarePen } from 'lucide-react';
+import { Bookmark, Check, ExternalLink, FileText, SquarePen } from 'lucide-react';
 import Breadcrumb from '../components/common/Breadcrumb.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import NotesModal from '../components/sheet/NotesModal.jsx';
@@ -43,7 +43,7 @@ export default function ProblemPage() {
         items={[...sheetCrumbs({ ...sheet, id: sheetId }), { label: problem.title }]}
       />
 
-      <div className="problem-layout">
+      <div className="problem-layout is-single">
         <article className="problem-main">
           <header className="problem-head">
             <p className="problem-module">{moduleTitle}</p>
@@ -128,35 +128,6 @@ export default function ProblemPage() {
           )}
         </article>
 
-        {/*
-          FUTURE: AI chat, powered by the Google Gemini API.
-          • Client: this panel POSTs to /api/chat { problemId, messages } and renders the streamed reply.
-            The Gemini key NEVER reaches the browser.
-          • Server: new route server/src/routes/chat.js calls Gemini with GEMINI_API_KEY from env
-            (Google's official Node SDK, @google/genai). Pick a current Gemini model in Google AI Studio
-            and keep the model name in env (GEMINI_MODEL) so it can change without a code change.
-          • Context sent to Gemini: problem title + platform link, content/solutions/<id>.json if it
-            exists, and the user's own notes (approach, pitfall, TC/SC) for this problem.
-          • Modes: "Hint only" (no spoilers), "Review my approach", "Explain the complexity".
-          • Guards: requireAuth, a per-user rate limit, and a max message length.
-          • Chat history per problem stored in a `chats` collection { userId, problemId, messages[] }.
-        */}
-        <aside className="chat-panel" aria-labelledby="chat-title">
-          <header className="chat-head">
-            <Sparkles size={16} />
-            <h2 id="chat-title">Ask AI</h2>
-            <span className="soon-badge">Soon</span>
-          </header>
-          <div className="chat-body">
-            <p className="muted">Hints, approach reviews and complexity checks for this problem will show up here.</p>
-          </div>
-          <form className="chat-composer" onSubmit={(e) => e.preventDefault()}>
-            <textarea rows={2} placeholder="Ask about this problem" disabled aria-label="Message" />
-            <button type="submit" className="icon-btn" disabled aria-label="Send">
-              <Send size={16} />
-            </button>
-          </form>
-        </aside>
       </div>
 
       {notesOpen && <NotesModal problem={problem} onClose={() => setNotesOpen(false)} />}

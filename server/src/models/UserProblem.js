@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 const { Schema, model } = mongoose;
 
 /**
- * One document per (user × problem they've touched). No document = not done, not saved, no notes.
+ * One document per (user × problem or Core CS topic they've touched). No document = not done, not saved, no notes.
  * problemId is the id from the generated sheet JSON; the server never stores titles or links,
  * so content can change freely without migrations.
  */
@@ -14,6 +14,9 @@ const userProblemSchema = new Schema(
     done: { type: Boolean, default: false },
     completedAt: { type: Date, default: null },
     saved: { type: Boolean, default: false }, // FUTURE: replace with savedIn: [collectionId]
+    // Core CS topics only (ids start with "cs-"): done = read, revised = went over it again later.
+    revised: { type: Boolean, default: false },
+    revisedAt: { type: Date, default: null },
     // Free-form { fieldKey: string } — the field list lives in client/src/content/notesSchema.js.
     notes: { type: Schema.Types.Mixed, default: () => ({}) },
     hasNotes: { type: Boolean, default: false }, // denormalised so the progress list stays tiny

@@ -34,9 +34,10 @@ function NoteField({ field, value, onChange }) {
   );
 }
 
-const sameNotes = (a, b) => NOTES_SCHEMA.every(({ key }) => (a[key] ?? '') === (b[key] ?? ''));
+const sameNotes = (schema, a, b) => schema.every(({ key }) => (a[key] ?? '') === (b[key] ?? ''));
 
-export default function NotesModal({ problem, onClose }) {
+/** `problem` is anything with { id, title }: a DSA problem or a Core CS topic (with its own `schema`). */
+export default function NotesModal({ problem, onClose, schema = NOTES_SCHEMA }) {
   const dialogRef = useRef(null);
   const { setNoteMeta } = useProgress();
   const [initial, setInitial] = useState(null); // null while loading
@@ -71,7 +72,7 @@ export default function NotesModal({ problem, onClose }) {
   const update = (key, value) => setValues((prev) => ({ ...prev, [key]: value }));
 
   const requestClose = () => {
-    const dirty = initial && !sameNotes(initial, values);
+    const dirty = initial && !sameNotes(schema, initial, values);
     if (dirty && !window.confirm('Discard unsaved notes?')) return;
     dialogRef.current?.close();
   };
@@ -118,7 +119,7 @@ export default function NotesModal({ problem, onClose }) {
           <p className="muted modal-loading">Loading your notes…</p>
         ) : (
           <div className="notes-grid">
-            {NOTES_SCHEMA.map((field) => (
+            {schema.map((field) => (
               <NoteField key={field.key} field={field} value={values[field.key] ?? ''} onChange={update} />
             ))}
           </div>

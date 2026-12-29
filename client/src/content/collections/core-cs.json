@@ -1,0 +1,18 @@
+{
+  "collectionId": "core-cs",
+  "sections": [
+    {
+      "id": "subjects",
+      "title": "Subjects",
+      "kind": "subjects",
+      "subjects": [
+        { "id": "oops", "title": "OOPS" },
+        { "id": "os", "title": "Operating Systems", "soon": true },
+        { "id": "dbms", "title": "DBMS & SQL", "soon": true },
+        { "id": "cn", "title": "Computer Networks", "soon": true },
+        { "id": "c", "title": "C Programming", "soon": true },
+        { "id": "python", "title": "Python Programming", "soon": true }
+      ]
+    }
+  ]
+}

@@ -733,6 +733,412 @@ a.chip:hover {
   font-weight: 600;
 }
 
+/* ───────── Core CS: subject, topic and quiz pages ───────── */
+
+.sheet-card.is-soon {
+  opacity: 0.6;
+}
+
+.sheet-card.is-soon .btn {
+  cursor: default;
+}
+
+.sheet-card-stats .progress {
+  margin-top: 2px;
+}
+
+.problem-layout.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.subject-meta {
+  margin-top: 10px;
+}
+
+.subject-hint {
+  margin: 22px 0 10px;
+}
+
+.topic-link:hover {
+  color: var(--link);
+}
+
+.d-read {
+  background: var(--accent-soft);
+  color: var(--link);
+}
+
+.section-done {
+  margin-left: 8px;
+  color: var(--success-text);
+  vertical-align: -2px;
+}
+
+.quiz-row,
+.final-quiz {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px 32px;
+  padding: 10px 12px 10px 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.final-quiz {
+  margin: 24px 0 0;
+  padding: 16px;
+  border-style: solid;
+  background: var(--surface);
+}
+
+.quiz-row-icon {
+  flex: none;
+  color: var(--text-2);
+}
+
+.quiz-row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13.5px;
+}
+
+.quiz-row-text .muted {
+  font-size: 12px;
+}
+
+.due-box {
+  margin-top: 22px;
+  padding: 14px 16px;
+  border: 1px solid var(--amber-soft);
+  border-radius: 12px;
+  background: var(--amber-soft);
+}
+
+.due-box h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--amber-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.due-box p {
+  margin: 4px 0 10px;
+  font-size: 12.5px;
+}
+
+.topic-summary {
+  margin-top: 6px;
+  color: var(--text-2);
+  font-size: 13.5px;
+}
+
+.note-body {
+  max-width: 72ch;
+  color: var(--text-2);
+  line-height: 1.7;
+}
+
+.note-body > * + * {
+  margin-top: 12px;
+}
+
+.note-h {
+  margin-top: 22px !important;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.note-body code,
+.key-points code,
+.qa code,
+.quiz-page code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--surface-3);
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+.code-block code {
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  font-size: inherit !important;
+}
+
+.note-body strong {
+  color: var(--text);
+}
+
+.note-list {
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.note-list li + li {
+  margin-top: 4px;
+}
+
+.note-table-wrap {
+  overflow-x: auto;
+}
+
+.note-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.note-table th,
+.note-table td {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.note-table th {
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.key-points {
+  display: grid;
+  gap: 8px;
+  color: var(--text-2);
+  line-height: 1.55;
+}
+
+.key-points li {
+  display: flex;
+  gap: 8px;
+}
+
+.key-points svg {
+  flex: none;
+  margin-top: 4px;
+  color: var(--success-text);
+}
+
+.qa-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.qa {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.qa summary {
+  padding: 11px 14px;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.qa p {
+  padding: 0 14px 12px;
+  color: var(--text-2);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.topic-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.quiz-page {
+  max-width: 820px;
+}
+
+.quiz-head h1 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.quiz-head p {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.quiz-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-size: 13.5px;
+}
+
+.quiz-result.is-pass {
+  background: var(--success-soft);
+}
+
+.quiz-result.is-fail {
+  background: var(--amber-soft);
+}
+
+.quiz-score {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.quiz-result-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.quiz-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.quiz-q fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.quiz-list {
+  list-style: none;
+  padding: 0;
+}
+
+.quiz-q-text {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.quiz-q-after {
+  margin-top: 10px;
+}
+
+.quiz-q-text .code-block {
+  margin-top: 10px;
+  font-weight: 400;
+}
+
+.quiz-q-num {
+  flex: none;
+  color: var(--muted);
+}
+
+.quiz-from {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.quiz-options {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.quiz-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.quiz-option:hover {
+  background: var(--row-hover);
+}
+
+fieldset:disabled .quiz-option {
+  cursor: default;
+}
+
+.quiz-option input {
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.quiz-option-text {
+  flex: 1;
+  white-space: pre-wrap;
+}
+
+.quiz-option.is-picked {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.quiz-option.is-correct {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--text);
+}
+
+.quiz-option.is-wrong {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.quiz-option svg {
+  flex: none;
+}
+
+.quiz-option.is-correct svg {
+  color: var(--success-text);
+}
+
+.quiz-option.is-wrong svg {
+  color: var(--danger-text);
+}
+
+.quiz-explain {
+  margin-top: 10px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.quiz-submit {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 12px 0;
+  background: var(--panel);
+  font-size: 13px;
+}
+
 /* ───────── Responsive ───────── */
 
 @media (max-width: 1180px) {
@@ -742,6 +1148,16 @@ a.chip:hover {
   .chat-panel {
     position: static;
     height: 360px;
+  }
+}
+
+@media (max-width: 620px) {
+  .quiz-row {
+    flex-wrap: wrap;
+    margin-left: 0;
+  }
+  .final-quiz {
+    flex-wrap: wrap;
   }
 }
 

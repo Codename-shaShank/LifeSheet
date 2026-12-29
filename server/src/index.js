@@ -10,6 +10,7 @@ import authRoutes from './routes/auth.js';
 import progressRoutes from './routes/progress.js';
 import notesRoutes from './routes/notes.js';
 import adminRoutes from './routes/admin.js';
+import quizRoutes from './routes/quizzes.js';
 
 const app = express();
 
@@ -24,9 +25,11 @@ app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRoutes);
 app.use('/api/progress', requireAuth, progressRoutes);
 app.use('/api/notes', requireAuth, notesRoutes);
+app.use('/api/quizzes', requireAuth, quizRoutes);
 app.use('/api/admin', requireAuth, requireAdmin, adminRoutes);
-// FUTURE: /api/chat — AI help on the problem page via the Google Gemini API
+// FUTURE: /api/chat — AI help on Core CS topic notes ONLY, via the Google Gemini API
 //         (requireAuth + per-user rate limit; key from GEMINI_API_KEY, model from GEMINI_MODEL).
+//         Accept only topic ids that start with "cs-"; never answer for quizzes or DSA problems.
 // FUTURE: /api/tasks (Daily Planner), /api/collections (named Save collections),
 //         /api/community (discussion threads).
 

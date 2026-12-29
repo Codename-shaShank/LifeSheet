@@ -10,6 +10,9 @@ import CompanyPage from './pages/CompanyPage.jsx';
 import ProblemPage from './pages/ProblemPage.jsx';
 import MySpacesPage from './pages/MySpacesPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
+import SubjectPage from './pages/SubjectPage.jsx';
+import TopicPage from './pages/TopicPage.jsx';
+import QuizPage from './pages/QuizPage.jsx';
 
 export default function App() {
   return (
@@ -23,6 +26,9 @@ export default function App() {
         <Route path="prep/company/:companyId" element={<CompanyPage />} />
         <Route path="prep/:sheetId" element={<SheetPage />} />
         <Route path="prep/:sheetId/problem/:problemId" element={<ProblemPage />} />
+        <Route path="core/:subjectId" element={<SubjectPage />} />
+        <Route path="core/:subjectId/:topicId" element={<TopicPage />} />
+        <Route path="core/:subjectId/quiz/:sectionId" element={<QuizPage />} />
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="my-spaces" element={<MySpacesPage />} />
         <Route

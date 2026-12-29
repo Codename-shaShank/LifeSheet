@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useProgress } from '../context/ProgressContext.jsx';
 import { initials } from '../components/layout/Sidebar.jsx';
+import { isTopicKey } from '../lib/subjects.js';
 
 /**
  * Dashboard = your profile, for now.
@@ -13,11 +14,15 @@ export default function DashboardPage() {
   const { byId } = useProgress();
 
   const counts = useMemo(() => {
-    const entries = Object.values(byId);
+    // Core CS topics share the progress store (keys start with "cs-"), so count them separately.
+    const all = Object.entries(byId);
+    const problems = all.filter(([id]) => !isTopicKey(id)).map(([, e]) => e);
+    const topics = all.filter(([id]) => isTopicKey(id)).map(([, e]) => e);
     return [
-      { label: 'Problems done', value: entries.filter((e) => e.done).length },
-      { label: 'Saved', value: entries.filter((e) => e.saved).length },
-      { label: 'With notes', value: entries.filter((e) => e.hasNotes).length },
+      { label: 'Problems done', value: problems.filter((e) => e.done).length },
+      { label: 'Core CS topics read', value: topics.filter((e) => e.done).length },
+      { label: 'Saved', value: all.filter(([, e]) => e.saved).length },
+      { label: 'With notes', value: all.filter(([, e]) => e.hasNotes).length },
     ];
   }, [byId]);
 
