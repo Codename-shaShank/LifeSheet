@@ -8,10 +8,11 @@
       "subjects": [
         { "id": "oops", "title": "OOPS" },
         { "id": "os", "title": "Operating Systems" },
-        { "id": "dbms", "title": "DBMS & SQL", "soon": true },
-        { "id": "cn", "title": "Computer Networks", "soon": true },
+        { "id": "dbms", "title": "DBMS & SQL" },
+        { "id": "cn", "title": "Computer Networks" },
+        { "id": "python", "title": "Python Programming" },
         { "id": "c", "title": "C Programming", "soon": true },
-        { "id": "python", "title": "Python Programming", "soon": true }
+        { "id": "cpp", "title": "C++ Programming", "soon": true }
       ]
     }
   ]
