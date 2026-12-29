@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:subjects": "node tools/check-subjects.mjs"
   },
   "engines": {
     "node": "24.x"
