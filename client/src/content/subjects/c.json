@@ -1,0 +1,3737 @@
+{
+  "id": "c",
+  "title": "C Programming",
+  "description": "C from compilation to pointers, memory management, undefined behaviour, structures, bit manipulation and file I/O, with code-output questions that assume a typical 64-bit Linux system with gcc. Read each topic, revise it a week later, and pass the section quiz to complete a section.",
+  "finalQuizSize": 20,
+  "sections": [
+    {
+      "id": "basics",
+      "title": "C Basics",
+      "topics": [
+        {
+          "id": "compilation-process",
+          "title": "The Compilation Process",
+          "summary": "How gcc turns a .c file into an executable: preprocessing, compiling, assembling and linking.",
+          "body": [
+            {
+              "h": "Four stages"
+            },
+            {
+              "p": "Typing `gcc hello.c -o hello` looks like one step, but gcc runs four separate tools in sequence. Knowing which stage produced an error is the fastest way to fix it, and \"what happens when you compile a C program?\" is a favourite opening question."
+            },
+            {
+              "table": {
+                "head": [
+                  "Stage",
+                  "Tool",
+                  "Input → output",
+                  "What it does"
+                ],
+                "rows": [
+                  [
+                    "1. Preprocessing",
+                    "cpp",
+                    "`hello.c` → `hello.i`",
+                    "Expands `#include` and macros, handles `#if`/`#ifdef`, strips comments. Pure text substitution: no knowledge of C types."
+                  ],
+                  [
+                    "2. Compilation",
+                    "cc1",
+                    "`hello.i` → `hello.s`",
+                    "Parses and type-checks the C code, optimises it and emits assembly for the target CPU. Syntax and type errors come from here."
+                  ],
+                  [
+                    "3. Assembly",
+                    "as",
+                    "`hello.s` → `hello.o`",
+                    "Converts assembly into machine code in a relocatable object file with a symbol table. Addresses of external functions are still unresolved."
+                  ],
+                  [
+                    "4. Linking",
+                    "ld (via collect2)",
+                    "`*.o` + libraries → `hello`",
+                    "Combines object files, resolves symbols such as `printf` against libc, adds start-up code (`crt1.o`) that calls `main`, and fixes final addresses."
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "Seeing every stage"
+            },
+            {
+              "code": "/* hello.c */\n#include <stdio.h>\n#define GREETING \"Hello\"\n\nint main(void) {\n    printf(\"%s, world\\n\", GREETING);   /* GREETING is replaced before compiling */\n    return 0;\n}",
+              "lang": "c"
+            },
+            {
+              "code": "gcc -E hello.c -o hello.i     # stop after preprocessing (a few hundred lines from stdio.h)\ngcc -S hello.c -o hello.s     # stop after compiling: assembly\ngcc -c hello.c -o hello.o     # stop after assembling: object file\ngcc hello.o -o hello          # link only\ngcc -save-temps hello.c       # keep hello.i, hello.s and hello.o\n./hello                       # Hello, world",
+              "lang": "text"
+            },
+            {
+              "h": "Flags worth knowing"
+            },
+            {
+              "table": {
+                "head": [
+                  "Flag",
+                  "Meaning"
+                ],
+                "rows": [
+                  [
+                    "`-Wall -Wextra`",
+                    "Enable most useful warnings. Always use them; many interview bugs are warnings gcc already prints."
+                  ],
+                  [
+                    "`-g`",
+                    "Include debug information for gdb and valgrind."
+                  ],
+                  [
+                    "`-O0` / `-O2` / `-O3`",
+                    "Optimisation level. `-O0` is the default; optimisations are where undefined behaviour starts to bite."
+                  ],
+                  [
+                    "`-std=c11`",
+                    "Pick the language standard (c99, c11, c17, c23)."
+                  ],
+                  [
+                    "`-I dir`, `-L dir`, `-lname`",
+                    "Add a header search path, a library search path, and link `libname.so` or `libname.a`."
+                  ],
+                  [
+                    "`-D NAME=val`",
+                    "Define a macro from the command line, for example `-DDEBUG`."
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "Compile errors vs linker errors"
+            },
+            {
+              "p": "A header only **declares** functions. If you call `foo()` and the declaration is visible, compilation succeeds; if no object file or library **defines** `foo`, the linker fails with `undefined reference to 'foo'`. Defining the same global in two `.c` files gives `multiple definition of`, also a linker error. Some math functions such as `sqrt` live in a separate library, so on glibc you may need `-lm` at the end of the command."
+            },
+            {
+              "p": "Libraries can be linked **statically** (`.a`, code copied into the executable, bigger binary, no runtime dependency) or **dynamically** (`.so`, loaded at run time by the dynamic loader, shared between processes, the default)."
+            }
+          ],
+          "keyPoints": [
+            "Stages: preprocess (.i) → compile (.s) → assemble (.o) → link (executable).",
+            "`-E`, `-S` and `-c` stop after preprocessing, compiling and assembling respectively.",
+            "Headers hold declarations; a missing definition is a linker error (`undefined reference`).",
+            "The preprocessor does blind text substitution before the compiler ever sees the code.",
+            "Static linking copies library code in; dynamic linking loads a shared `.so` at run time."
+          ],
+          "interviewQs": [
+            {
+              "q": "What happens when you compile a C program?",
+              "a": "The preprocessor expands includes and macros, the compiler turns the C code into assembly, the assembler produces a relocatable object file, and the linker combines object files and libraries into an executable while resolving symbol references. gcc runs all four by default."
+            },
+            {
+              "q": "What is the difference between a compile-time error and a linker error?",
+              "a": "A compile-time error is a syntax or type problem inside one translation unit, such as a missing semicolon. A linker error happens when the pieces are combined, for example a function that is declared and called but never defined, or a global defined in two files."
+            },
+            {
+              "q": "What is the difference between static and dynamic linking?",
+              "a": "Static linking copies the library code into the executable, so it runs without the library installed but is larger and must be rebuilt to pick up library fixes. Dynamic linking records a dependency on a shared object that is loaded at run time, saving disk and memory and allowing library updates without relinking."
+            }
+          ]
+        },
+        {
+          "id": "data-types-and-sizes",
+          "title": "Data Types, Sizes and Conversions",
+          "summary": "Type sizes on 64-bit Linux, signed vs unsigned, overflow, integer promotion and implicit conversions.",
+          "body": [
+            {
+              "h": "Sizes on 64-bit Linux (LP64)"
+            },
+            {
+              "p": "The C standard only gives minimum ranges, so sizes are platform-dependent. Interview questions almost always assume x86-64 Linux with gcc, where `long` and pointers are 8 bytes. (64-bit Windows keeps `long` at 4 bytes.) `sizeof` yields a `size_t`, printed with `%zu`."
+            },
+            {
+              "table": {
+                "head": [
+                  "Type",
+                  "Size (bytes)",
+                  "Typical range"
+                ],
+                "rows": [
+                  [
+                    "`char`",
+                    "1",
+                    "-128 to 127 (plain `char` is signed on x86 gcc; signedness is implementation-defined)"
+                  ],
+                  [
+                    "`short`",
+                    "2",
+                    "-32768 to 32767"
+                  ],
+                  [
+                    "`int`",
+                    "4",
+                    "about ±2.1 billion (`INT_MAX` = 2147483647)"
+                  ],
+                  [
+                    "`long`",
+                    "8",
+                    "about ±9.2 × 10^18"
+                  ],
+                  [
+                    "`long long`",
+                    "8",
+                    "same as `long` here"
+                  ],
+                  [
+                    "`float` / `double`",
+                    "4 / 8",
+                    "about 7 / 15-16 significant decimal digits"
+                  ],
+                  [
+                    "`long double`",
+                    "16",
+                    "80-bit x87 format padded to 16 bytes"
+                  ],
+                  [
+                    "any pointer",
+                    "8",
+                    "independent of the type pointed to"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "Signed vs unsigned overflow"
+            },
+            {
+              "p": "**Unsigned** arithmetic is defined to wrap modulo 2^N: `UINT_MAX + 1u` is `0`. **Signed** overflow is **undefined behaviour**: `INT_MAX + 1` is not guaranteed to give `INT_MIN`, and optimisers rely on it never happening. Integer division truncates toward zero, so `-7 / 2` is `-3` and `-7 % 2` is `-1`."
+            },
+            {
+              "h": "Integer promotion"
+            },
+            {
+              "p": "In arithmetic, `char` and `short` values (signed or unsigned) are first promoted to `int`. So `sizeof(c + c)` for a `char c` is 4. Another classic: in C a character constant like `'a'` has type `int`, so `sizeof('a')` is 4 (it is 1 in C++)."
+            },
+            {
+              "h": "Usual arithmetic conversions"
+            },
+            {
+              "p": "When two operands have different types, the narrower one is converted. The trap: if one operand is `unsigned int` and the other is `int`, the `int` is converted to **unsigned**. `-1` becomes 4294967295, so comparisons flip."
+            },
+            {
+              "code": "#include <stdio.h>\n\nint main(void) {\n    int i = -1;\n    unsigned int u = 1;\n    if (i < u) printf(\"less\\n\");\n    else       printf(\"not less\\n\");     /* prints \"not less\": i became 4294967295 */\n\n    unsigned char c = 255;\n    c = c + 1;                          /* computed as int 256, stored modulo 256 */\n    printf(\"%d\\n\", c);                  /* 0 */\n\n    printf(\"%zu %zu\\n\", sizeof('a'), sizeof(char));   /* 4 1 */\n    printf(\"%d\\n\", 7 / 2 * 2);          /* 6: integer division */\n    return 0;\n}",
+              "lang": "c"
+            },
+            {
+              "p": "The same trap hides in `strlen(s) - 1 >= 0` (always true, `size_t` is unsigned) and in `for (unsigned i = n; i >= 0; i--)` (infinite loop). Use the fixed-width types from `<stdint.h>` (`int32_t`, `uint64_t`) when the exact size matters, and convert explicitly when mixing signedness."
+            }
+          ],
+          "keyPoints": [
+            "64-bit Linux: char 1, short 2, int 4, long 8, long long 8, pointer 8, double 8.",
+            "Unsigned overflow wraps modulo 2^N; signed overflow is undefined behaviour.",
+            "char and short are promoted to int in expressions; `sizeof('a')` is 4 in C.",
+            "Mixing int and unsigned int converts the int to unsigned, so -1 compares greater than 1u.",
+            "Integer division truncates toward zero: -7 / 2 is -3."
+          ],
+          "interviewQs": [
+            {
+              "q": "What is the size of int, long and a pointer on a 64-bit system?",
+              "a": "On 64-bit Linux (the LP64 model) int is 4 bytes, long is 8 and every pointer is 8. The standard only guarantees minimum ranges, so 64-bit Windows, which uses LLP64, keeps long at 4 bytes."
+            },
+            {
+              "q": "What happens when a signed integer overflows?",
+              "a": "It is undefined behaviour. The program may appear to wrap around, but the compiler is allowed to assume overflow never happens and can optimise accordingly, for example removing an overflow check. Unsigned integers, by contrast, are defined to wrap modulo 2^N."
+            },
+            {
+              "q": "Why does `if (-1 < 1u)` evaluate to false?",
+              "a": "The usual arithmetic conversions convert the signed int to unsigned int when it is compared with an unsigned int of the same rank. -1 becomes UINT_MAX, which is greater than 1."
+            }
+          ]
+        },
+        {
+          "id": "operators-and-precedence",
+          "title": "Operators, Precedence and Sequence Points",
+          "summary": "Precedence traps, short-circuit evaluation, i++ vs ++i and why `i = i++` is undefined.",
+          "body": [
+            {
+              "h": "Precedence traps"
+            },
+            {
+              "p": "Nobody memorises all 15 levels; interviewers test the handful that surprise people. When in doubt, add parentheses."
+            },
+            {
+              "table": {
+                "head": [
+                  "Expression",
+                  "Parsed as",
+                  "Why it bites"
+                ],
+                "rows": [
+                  [
+                    "`*p++`",
+                    "`*(p++)`",
+                    "Postfix `++` binds tighter than `*`: moves the pointer, not the value."
+                  ],
+                  [
+                    "`x & 1 == 0`",
+                    "`x & (1 == 0)`",
+                    "`==` binds tighter than `&`, so this is always 0."
+                  ],
+                  [
+                    "`1 << 2 + 1`",
+                    "`1 << (2 + 1)` = 8",
+                    "Shifts are lower than `+` and `-`."
+                  ],
+                  [
+                    "`a = b == c`",
+                    "`a = (b == c)`",
+                    "Assignment is almost the lowest."
+                  ],
+                  [
+                    "`*s.name`",
+                    "`*(s.name)`",
+                    "`.` and `->` bind tighter than `*`; use `(*p).name` or `p->name`."
+                  ],
+                  [
+                    "`x = 1, 2`",
+                    "`(x = 1), 2`",
+                    "Comma is the lowest of all: `x` is 1."
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "Short-circuit evaluation"
+            },
+            {
+              "p": "`&&` and `||` evaluate the left operand first and skip the right one if the result is already known. That makes `if (p != NULL && p->val > 0)` safe. It also means side effects on the right may never happen."
+            },
+            {
+              "code": "int a = 1, b = 0, c;\nc = a++ || b++;          /* a++ yields 1 (true), so b++ never runs */\nprintf(\"%d %d %d\\n\", a, b, c);   /* 2 0 1 */",
+              "lang": "c"
+            },
+            {
+              "h": "i++ vs ++i"
+            },
+            {
+              "p": "Both add 1 to `i`. The difference is the **value of the expression**: `i++` yields the old value, `++i` the new one. As a standalone statement they are identical, and modern compilers generate the same code."
+            },
+            {
+              "code": "int i = 5;\nint x = i++;    /* x = 5, i = 6 */\nint y = ++i;    /* y = 7, i = 7 */",
+              "lang": "c"
+            },
+            {
+              "h": "Sequence points and undefined behaviour"
+            },
+            {
+              "p": "C does not fix the order in which most sub-expressions are evaluated. Modifying the same variable twice, or modifying it and also reading it for another purpose, without a **sequence point** between (C11 says \"unsequenced\") is **undefined behaviour**. Sequence points include the end of a full expression (`;`), after the left operand of `&&`, `||`, `?:` and the comma operator, and before a function is entered."
+            },
+            {
+              "code": "i = i++;                     /* UB: two unsequenced writes to i */\nx = i++ + i++;               /* UB */\na[i] = i++;                  /* UB: i is read and written, unsequenced */\nprintf(\"%d %d\\n\", i, i++);   /* UB: argument evaluation is unsequenced */\nf(g(), h());                 /* fine, but whether g or h runs first is unspecified */",
+              "lang": "c"
+            },
+            {
+              "p": "\"What does `i = i++ + ++i` print?\" has no correct number; the right answer is \"undefined behaviour, the compiler can produce anything\". gcc's `-Wall` warns with `-Wsequence-point`. Note that the comma separating function arguments is **not** the comma operator and is not a sequence point."
+            }
+          ],
+          "keyPoints": [
+            "`*p++` is `*(p++)`; `x & 1 == 0` is `x & (1 == 0)`; shifts bind looser than `+`.",
+            "`&&` and `||` short-circuit left to right, so the right side may never run.",
+            "`i++` yields the old value, `++i` the new value; as statements they are the same.",
+            "Modifying a variable twice without a sequence point (e.g. `i = i++`) is undefined behaviour.",
+            "Order of evaluating function arguments is unspecified."
+          ],
+          "interviewQs": [
+            {
+              "q": "What is the output of `i = 5; i = i++ + ++i;`?",
+              "a": "There is no defined output. i is modified more than once without a sequence point, which is undefined behaviour, so different compilers and optimisation levels can print different values or do something else entirely."
+            },
+            {
+              "q": "What is short-circuit evaluation and why is it useful?",
+              "a": "With && and ||, C evaluates the left operand first and skips the right if the result is already decided. It lets you guard an operation with a check in one condition, such as `p != NULL && p->x`, and avoids needless work."
+            },
+            {
+              "q": "Is ++i faster than i++ in C?",
+              "a": "Not for built-in types used as standalone statements; compilers emit identical code. The difference matters only when the value of the expression is used: i++ yields the old value and ++i the incremented one."
+            }
+          ]
+        },
+        {
+          "id": "control-flow",
+          "title": "Control Flow",
+          "summary": "if/else, switch fall-through, loops, break and continue, and when goto is acceptable.",
+          "body": [
+            {
+              "h": "if/else gotchas"
+            },
+            {
+              "list": [
+                "`if (x = 5)` assigns 5 and is always true. `-Wall` warns; some write `if (5 == x)` so a typo fails to compile.",
+                "A dangling `else` binds to the **nearest** unmatched `if`, regardless of indentation. Use braces.",
+                "Any non-zero value is true. `if (ptr)` means `if (ptr != NULL)`."
+              ]
+            },
+            {
+              "h": "switch and fall-through"
+            },
+            {
+              "p": "The `switch` expression must have integer type (including `char` and `enum`); `case` labels must be integer constant expressions. Strings and floating-point values are not allowed. Execution jumps to the matching label and continues **through** following cases until a `break`."
+            },
+            {
+              "code": "int x = 2;\nswitch (x) {\n    case 1:  printf(\"one \");\n    case 2:  printf(\"two \");      /* starts here */\n    case 3:  printf(\"three \");    /* falls through */\n             break;\n    default: printf(\"other \");\n}\n/* output: two three */",
+              "lang": "c"
+            },
+            {
+              "p": "Fall-through is sometimes intentional (several cases sharing code), but mark it with a comment. `default` can appear anywhere and is jumped to only when no case matches. Duplicate case values are a compile error."
+            },
+            {
+              "h": "Loops"
+            },
+            {
+              "table": {
+                "head": [
+                  "Loop",
+                  "Condition checked",
+                  "Runs at least once?"
+                ],
+                "rows": [
+                  [
+                    "`while (cond) { }`",
+                    "Before each iteration",
+                    "No"
+                  ],
+                  [
+                    "`for (init; cond; step) { }`",
+                    "Before each iteration",
+                    "No"
+                  ],
+                  [
+                    "`do { } while (cond);`",
+                    "After each iteration",
+                    "Yes"
+                  ]
+                ]
+              }
+            },
+            {
+              "list": [
+                "`break` leaves the **innermost** loop or switch only.",
+                "`continue` skips to the next iteration. In a `for` it still runs the step expression; in a `while` it jumps straight to the condition, so an increment at the bottom of the body is skipped (classic infinite loop).",
+                "`for (;;)` and `while (1)` are infinite loops.",
+                "A stray semicolon makes the loop body empty: `for (i = 0; i < 5; i++);` runs five empty iterations and leaves `i` at 5."
+              ]
+            },
+            {
+              "code": "int i;\nfor (i = 0; i < 5; i++);         /* note the semicolon */\nprintf(\"%d\\n\", i);               /* 5 */\n\nfor (i = 0; i < 10; i++) {\n    if (i % 2) continue;         /* skip odd numbers */\n    if (i > 6) break;\n    printf(\"%d \", i);            /* 0 2 4 6 */\n}",
+              "lang": "c"
+            },
+            {
+              "h": "goto"
+            },
+            {
+              "p": "`goto` jumps to a label in the same function. It is usually avoided because it makes flow hard to follow, but two uses are accepted (and common in the Linux kernel): breaking out of deeply nested loops, and a single cleanup path that frees resources in reverse order."
+            },
+            {
+              "code": "int process(void) {\n    FILE *f = fopen(\"data.txt\", \"r\");\n    if (!f) return -1;\n    char *buf = malloc(1024);\n    if (!buf) goto close_file;\n    /* ... work ... */\n    free(buf);\nclose_file:\n    fclose(f);\n    return 0;\n}",
+              "lang": "c"
+            }
+          ],
+          "keyPoints": [
+            "switch works on integer types only; case labels must be constant expressions.",
+            "Without `break`, execution falls through into the following cases.",
+            "`do-while` always runs its body at least once.",
+            "`break` exits only the innermost loop or switch; `continue` in a while loop can skip your increment.",
+            "`goto` is acceptable for nested-loop exits and cleanup paths."
+          ],
+          "interviewQs": [
+            {
+              "q": "Can you switch on a string in C?",
+              "a": "No. The controlling expression must have integer type and case labels must be integer constant expressions. For strings you use an if-else chain with strcmp, or map strings to an enum first."
+            },
+            {
+              "q": "What is the difference between while and do-while?",
+              "a": "A while loop checks its condition before each iteration, so the body may run zero times. A do-while checks after the body, so the body always runs at least once; it is common for input-validation loops."
+            },
+            {
+              "q": "Is goto always bad practice?",
+              "a": "Not always. It makes code hard to follow when used for general flow, but jumping forward to a shared cleanup label, or out of several nested loops, is clearer than flags or duplicated cleanup code and is widely used in systems code."
+            }
+          ]
+        },
+        {
+          "id": "storage-classes",
+          "title": "Storage Classes, Scope and Linkage",
+          "summary": "auto, static, extern and register, and the difference between scope, lifetime and linkage.",
+          "body": [
+            {
+              "h": "Three separate ideas"
+            },
+            {
+              "list": [
+                "**Scope**: where in the source a name is visible (block scope or file scope).",
+                "**Lifetime (storage duration)**: how long the object exists at run time (automatic: until the block ends; static: the whole program run; allocated: until `free`).",
+                "**Linkage**: whether the same name in different files refers to the same object (external), only within one file (internal), or nothing else at all (none, for locals)."
+              ]
+            },
+            {
+              "table": {
+                "head": [
+                  "Declaration",
+                  "Scope",
+                  "Lifetime",
+                  "Linkage",
+                  "Default value"
+                ],
+                "rows": [
+                  [
+                    "local variable (`auto`)",
+                    "block",
+                    "automatic",
+                    "none",
+                    "indeterminate (garbage)"
+                  ],
+                  [
+                    "`register` local",
+                    "block",
+                    "automatic",
+                    "none",
+                    "indeterminate; cannot take its address"
+                  ],
+                  [
+                    "`static` local",
+                    "block",
+                    "static",
+                    "none",
+                    "0, initialised once"
+                  ],
+                  [
+                    "global variable",
+                    "file",
+                    "static",
+                    "external",
+                    "0"
+                  ],
+                  [
+                    "`static` global or function",
+                    "file",
+                    "static",
+                    "internal",
+                    "0"
+                  ],
+                  [
+                    "`extern` declaration",
+                    "file or block",
+                    "static",
+                    "external",
+                    "defined elsewhere"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "static inside a function"
+            },
+            {
+              "p": "A `static` local keeps its value between calls because it lives in the data/bss segment, not on the stack. Its initialiser runs only once (conceptually before the program starts) and must be a constant expression."
+            },
+            {
+              "code": "#include <stdio.h>\n\nvoid counter(void) {\n    static int count = 0;   /* initialised once */\n    int calls = 0;          /* re-created on every call */\n    count++;\n    calls++;\n    printf(\"%d %d\\n\", count, calls);\n}\n\nint main(void) {\n    counter();   /* 1 1 */\n    counter();   /* 2 1 */\n    counter();   /* 3 1 */\n    return 0;\n}",
+              "lang": "c"
+            },
+            {
+              "h": "static at file level and extern"
+            },
+            {
+              "p": "At file level, `static` means **private to this file** (internal linkage). Use it for helper functions and globals that other files should not see; it also avoids name clashes at link time. `extern` declares a variable that is defined in another file, without allocating storage."
+            },
+            {
+              "code": "/* config.c */\nint max_users = 100;          /* definition: storage allocated here */\nstatic int secret = 42;       /* invisible outside config.c */\n\n/* main.c */\nextern int max_users;         /* declaration only */\nint main(void) { return max_users; }   /* links to config.c's variable */\n/* extern int secret; here would give \"undefined reference\" at link time */",
+              "lang": "c"
+            },
+            {
+              "h": "auto and register"
+            },
+            {
+              "p": "`auto` is the default for locals and is never written in modern C (in C23 and C++ it now means type inference). `register` is only a hint; compilers ignore it for allocation, but taking the address of a `register` variable with `&` is still a compile error."
+            }
+          ],
+          "keyPoints": [
+            "Scope is visibility in source; lifetime is existence at run time; linkage is sharing across files.",
+            "A static local is initialised once, keeps its value across calls and defaults to 0.",
+            "static at file level gives internal linkage: the name is private to that file.",
+            "extern declares without defining; the definition must exist in exactly one file.",
+            "Locals have garbage values; globals and statics are zero-initialised."
+          ],
+          "interviewQs": [
+            {
+              "q": "What does the static keyword mean in C?",
+              "a": "Inside a function it gives a local variable static lifetime, so it is initialised once and keeps its value between calls. At file level it gives a global variable or function internal linkage, so it cannot be accessed from other translation units."
+            },
+            {
+              "q": "What is the difference between declaration and definition?",
+              "a": "A declaration tells the compiler a name and its type, such as `extern int x;` or a function prototype. A definition also creates the object or provides the function body, allocating storage. A name can be declared many times but defined only once."
+            },
+            {
+              "q": "Why can you not take the address of a register variable?",
+              "a": "The register storage class asks for the variable to live in a CPU register, which has no memory address, so the language forbids applying & to it. Modern compilers make their own register decisions, but the rule still applies."
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "q": "Which gcc option stops after the preprocessing stage and outputs the expanded source?",
+          "options": [
+            "-c",
+            "-S",
+            "-E",
+            "-g"
+          ],
+          "answer": 2,
+          "explain": "`-E` runs only the preprocessor. `-S` stops after compiling (assembly), `-c` after assembling (object file), and `-g` adds debug info."
+        },
+        {
+          "q": "A program calls `foo()`, the header declaring it is included, but no file defines `foo`. Which stage reports the error?",
+          "options": [
+            "Linking",
+            "Preprocessing",
+            "Compilation",
+            "Assembly"
+          ],
+          "answer": 0,
+          "explain": "The declaration satisfies the compiler. Only the linker discovers that no object file or library defines `foo` and reports `undefined reference`."
+        },
+        {
+          "q": "On 64-bit Linux with gcc, what does this print?\nprintf(\"%zu %zu\\n\", sizeof('a'), sizeof(char));",
+          "options": [
+            "1 1",
+            "4 1",
+            "4 4",
+            "8 1"
+          ],
+          "answer": 1,
+          "explain": "In C a character constant such as 'a' has type `int`, so its size is 4. `sizeof(char)` is 1 by definition."
+        },
+        {
+          "q": "What does this print?\nint i = -1;\nunsigned int u = 1;\nprintf(i < u ? \"yes\\n\" : \"no\\n\");",
+          "options": [
+            "yes",
+            "Compile error",
+            "Undefined behaviour",
+            "no"
+          ],
+          "answer": 3,
+          "explain": "`i` is converted to `unsigned int` for the comparison, becoming 4294967295, which is not less than 1. The conversion is well defined, so the output is always \"no\"."
+        },
+        {
+          "q": "What does this print?\nint a = 1, b = 0, c;\nc = a++ || b++;\nprintf(\"%d %d %d\\n\", a, b, c);",
+          "options": [
+            "2 1 1",
+            "2 0 1",
+            "1 0 1",
+            "2 0 2"
+          ],
+          "answer": 1,
+          "explain": "`a++` yields 1 (true) and makes `a` 2. Because `||` short-circuits, `b++` never runs, so `b` stays 0. The result of `||` is 1."
+        },
+        {
+          "q": "What does this print?\nprintf(\"%d\\n\", 1 << 2 + 1);",
+          "options": [
+            "5",
+            "6",
+            "3",
+            "8"
+          ],
+          "answer": 3,
+          "explain": "`+` binds tighter than `<<`, so this is `1 << 3` = 8."
+        },
+        {
+          "q": "What does this print?\nint i;\nfor (i = 0; i < 5; i++);\n{\n    printf(\"%d\\n\", i);\n}",
+          "options": [
+            "5",
+            "0 1 2 3 4 (one per line)",
+            "4",
+            "Compile error"
+          ],
+          "answer": 0,
+          "explain": "The semicolon after the `for` header is an empty loop body. The loop finishes with `i` equal to 5, and the braced block runs once afterwards."
+        },
+        {
+          "q": "What does this print?\nint x = 3;\nswitch (x) {\n    case 1:  printf(\"A\");\n    case 3:  printf(\"B\");\n    case 4:  printf(\"C\");\n    default: printf(\"D\");\n}",
+          "options": [
+            "B",
+            "BC",
+            "BCD",
+            "D"
+          ],
+          "answer": 2,
+          "explain": "Execution jumps to `case 3` and, with no `break` anywhere, falls through case 4 and default, printing B, C and D."
+        },
+        {
+          "q": "What is the output when `f` is called three times?\nvoid f(void) {\n    static int n = 0;\n    int m = 0;\n    n++; m++;\n    printf(\"%d%d \", n, m);\n}",
+          "options": [
+            "11 11 11",
+            "11 21 31",
+            "11 22 33",
+            "10 20 30"
+          ],
+          "answer": 1,
+          "explain": "`n` is static, so it is initialised once and keeps counting: 1, 2, 3. `m` is automatic and is reset to 0 on every call, so it is always 1."
+        },
+        {
+          "q": "Assuming `int i = 3;` and `int a[10];`, which statement has undefined behaviour?",
+          "options": [
+            "i = i + 1;",
+            "a[i] = i + 1;",
+            "i = i++;",
+            "a[i++] = 0;"
+          ],
+          "answer": 2,
+          "explain": "`i = i++` modifies `i` twice (the increment and the assignment) without sequencing. The other three modify `i` at most once and do not read it for any other purpose."
+        }
+      ]
+    },
+    {
+      "id": "functions",
+      "title": "Functions",
+      "topics": [
+        {
+          "id": "functions-and-the-stack",
+          "title": "Functions and the Call Stack",
+          "summary": "Prototypes, stack frames, how values are returned and why returning the address of a local is a bug.",
+          "body": [
+            {
+              "h": "Declaration before use"
+            },
+            {
+              "p": "A function must be declared before it is called. A **prototype** such as `int add(int a, int b);` tells the compiler the parameter and return types so it can check calls and convert arguments. C99 removed implicit declarations, so calling an undeclared function is an error (gcc reports `implicit declaration of function`). Before C23, `int f();` meant \"unspecified parameters\" while `int f(void);` means \"no parameters\"; write `(void)` to be explicit."
+            },
+            {
+              "h": "Stack frames"
+            },
+            {
+              "p": "Every call creates a **stack frame** (activation record) on the call stack. On x86-64 the stack grows **downward**, from high addresses to low. When the function returns, its frame is popped and all its locals cease to exist."
+            },
+            {
+              "list": [
+                "**Return address**: where execution continues in the caller.",
+                "**Saved frame pointer** (`rbp`) of the caller, and any saved registers.",
+                "**Local variables** and temporaries.",
+                "**Arguments**: on x86-64 Linux the first six integer or pointer arguments are passed in registers (`rdi`, `rsi`, `rdx`, `rcx`, `r8`, `r9`); extra ones go on the stack."
+              ]
+            },
+            {
+              "code": "main() calls a(), a() calls b():\n\nhigh addresses\n+---------------------+\n| main's frame        |\n+---------------------+\n| a's frame           |  return address into main, a's locals\n+---------------------+\n| b's frame           |  <- stack pointer (rsp): top of stack\n+---------------------+\nlow addresses           the stack grows downward",
+              "lang": "text"
+            },
+            {
+              "h": "Return values"
+            },
+            {
+              "p": "Integer and pointer results come back in the `rax` register. A small struct is returned in registers and a larger one through a hidden pointer to space in the caller's frame, but either way C returns **by value**: the caller gets a copy. A function declared `void` returns nothing; falling off the end of a non-void function and then using the result is undefined behaviour. `main` is special: reaching its closing brace returns 0."
+            },
+            {
+              "h": "Never return the address of a local"
+            },
+            {
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint *bad(void) {\n    int x = 42;\n    return &x;            /* gcc: function returns address of local variable */\n}\n\nint *good_static(void) {\n    static int x = 42;    /* lives for the whole program */\n    return &x;\n}\n\nint *good_heap(void) {\n    int *p = malloc(sizeof *p);\n    if (p) *p = 42;       /* caller must free(p) */\n    return p;\n}",
+              "lang": "c"
+            },
+            {
+              "p": "After `bad` returns, its frame is reused by the next call, so dereferencing the returned pointer is undefined behaviour: you may read garbage, or crash because recent gcc versions replace the returned address with NULL. Fixes: return the value itself, use `static`, allocate on the heap, or let the caller pass in a buffer."
+            },
+            {
+              "h": "Stack size"
+            },
+            {
+              "p": "The default main-thread stack on Linux is about 8 MB (`ulimit -s` shows 8192 KB). A large local array such as `int big[10000000];` (40 MB) or very deep recursion overflows it and the process dies with a segmentation fault. Put large buffers on the heap or make them `static`."
+            }
+          ],
+          "keyPoints": [
+            "Each call pushes a stack frame with return address, saved registers and locals; return pops it.",
+            "The x86-64 stack grows downward; the first six integer arguments travel in registers.",
+            "C returns by value; integer and pointer results come back in `rax`.",
+            "Returning the address of a local creates a dangling pointer: use static, heap or a caller buffer.",
+            "Default stack is about 8 MB on Linux; huge locals or deep recursion cause a segfault."
+          ],
+          "interviewQs": [
+            {
+              "q": "What is a stack frame?",
+              "a": "It is the block of stack memory created for one function call. It holds the return address, the saved frame pointer and registers, local variables and any arguments not passed in registers. It is pushed on entry and popped on return, which is why locals vanish after a function returns."
+            },
+            {
+              "q": "Why is it wrong to return a pointer to a local variable?",
+              "a": "The local lives in the function's stack frame, which is released when the function returns and is reused by later calls. The returned pointer is dangling, and dereferencing it is undefined behaviour. Return by value, use a static or heap object, or have the caller supply storage."
+            },
+            {
+              "q": "What is the difference between `int f()` and `int f(void)` in C?",
+              "a": "Before C23, `int f()` declares a function with unspecified parameters, so the compiler cannot check calls, while `int f(void)` declares a function that takes no arguments. C23 made both mean no parameters, but `(void)` remains the portable choice."
+            }
+          ]
+        },
+        {
+          "id": "pass-by-value-and-pointers",
+          "title": "Pass by Value and Pointers",
+          "summary": "Why every argument in C is copied, and how pointers let a function change the caller's variables.",
+          "body": [
+            {
+              "h": "C only has pass by value"
+            },
+            {
+              "p": "Every argument is **copied** into the callee's parameter. Changing the parameter changes the copy, never the caller's variable. To let a function modify a caller's variable, pass its **address**; the pointer itself is still copied, but both copies point to the same object. This is often called \"pass by reference\" informally, but strictly it is passing a pointer by value."
+            },
+            {
+              "code": "#include <stdio.h>\n\nvoid swap_wrong(int a, int b) {    /* a and b are copies */\n    int t = a; a = b; b = t;\n}\n\nvoid swap(int *a, int *b) {        /* a and b hold addresses */\n    int t = *a; *a = *b; *b = t;\n}\n\nint main(void) {\n    int x = 1, y = 2;\n    swap_wrong(x, y);\n    printf(\"%d %d\\n\", x, y);       /* 1 2: unchanged */\n    swap(&x, &y);\n    printf(\"%d %d\\n\", x, y);       /* 2 1 */\n    return 0;\n}",
+              "lang": "c"
+            },
+            {
+              "h": "What is copied in each case"
+            },
+            {
+              "table": {
+                "head": [
+                  "Argument",
+                  "What the callee receives",
+                  "Can the callee change caller's data?"
+                ],
+                "rows": [
+                  [
+                    "`int x`",
+                    "a copy of the value",
+                    "No"
+                  ],
+                  [
+                    "`int *p`",
+                    "a copy of the address",
+                    "Yes, `*p = ...` changes the caller's int; `p = ...` does not change the caller's pointer"
+                  ],
+                  [
+                    "array `int a[]`",
+                    "a pointer to the first element (array decay)",
+                    "Yes, element changes are visible to the caller"
+                  ],
+                  [
+                    "`struct S s`",
+                    "a full copy of the struct",
+                    "No, and large structs are expensive to copy"
+                  ],
+                  [
+                    "`const struct S *s`",
+                    "a copy of the address, read-only access",
+                    "No, but cheap: the usual way to pass big structs"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "Reassigning a pointer parameter does nothing for the caller"
+            },
+            {
+              "code": "void reset(int *p) {\n    p = NULL;          /* changes the local copy only */\n}\n\nint x = 5;\nint *q = &x;\nreset(q);\nprintf(\"%d\\n\", *q);    /* 5: q still points to x */",
+              "lang": "c"
+            },
+            {
+              "p": "To change where the caller's pointer points you need a pointer to the pointer (`int **`), covered in the double-pointers topic."
+            },
+            {
+              "h": "Returning several values"
+            },
+            {
+              "p": "A C function returns one value, so extra results go through **output parameters**: the caller passes addresses and the function writes through them. Library functions such as `scanf` work this way, which is why you write `scanf(\"%d\", &n)`."
+            },
+            {
+              "code": "void divmod(int a, int b, int *q, int *r) {\n    *q = a / b;\n    *r = a % b;\n}\n/* int q, r; divmod(17, 5, &q, &r);  ->  q = 3, r = 2 */",
+              "lang": "c"
+            },
+            {
+              "h": "The XOR swap trap"
+            },
+            {
+              "p": "`*a ^= *b; *b ^= *a; *a ^= *b;` swaps without a temporary, but if `a` and `b` point to the same variable it zeroes it (x ^ x = 0). It is also no faster than a temporary on modern CPUs, so mention it only as a trick."
+            }
+          ],
+          "keyPoints": [
+            "C passes every argument by value; the callee works on copies.",
+            "Passing an address lets the callee modify the caller's object through `*p`.",
+            "Assigning to a pointer parameter does not change the caller's pointer.",
+            "Arrays decay to pointers, so element changes are visible to the caller.",
+            "Pass large structs as `const struct S *` to avoid copying."
+          ],
+          "interviewQs": [
+            {
+              "q": "Does C support pass by reference?",
+              "a": "No. C always passes arguments by value. You simulate pass by reference by passing a pointer: the address is copied, but dereferencing it reaches the caller's object. C++ references are a separate language feature that C does not have."
+            },
+            {
+              "q": "Write a function to swap two integers.",
+              "a": "It must take pointers: `void swap(int *a, int *b) { int t = *a; *a = *b; *b = t; }`, called as `swap(&x, &y)`. A version taking plain ints swaps only its local copies and the caller sees no change."
+            },
+            {
+              "q": "Why does modifying an array inside a function affect the caller when C is pass by value?",
+              "a": "When an array is passed, it decays to a pointer to its first element, and that pointer is what gets copied. The callee indexes through the pointer into the caller's original array, so element changes are visible."
+            }
+          ]
+        },
+        {
+          "id": "recursion",
+          "title": "Recursion",
+          "summary": "Base cases, how each call gets its own stack frame, tracing output order and tail recursion.",
+          "body": [
+            {
+              "h": "Anatomy"
+            },
+            {
+              "p": "A recursive function calls itself on a smaller input. It needs a **base case** that stops without recursing and a **recursive case** that moves toward it. Each call gets its **own stack frame**, so each has its own copy of parameters and locals. Without a reachable base case the stack grows until the program crashes with a segmentation fault (stack overflow)."
+            },
+            {
+              "code": "long factorial(int n) {\n    if (n <= 1) return 1;          /* base case */\n    return n * factorial(n - 1);   /* recursive case */\n}\n/* factorial(5) = 5 * 4 * 3 * 2 * 1 = 120; 5 frames deep */",
+              "lang": "c"
+            },
+            {
+              "h": "Tracing output order"
+            },
+            {
+              "p": "Work done **before** the recursive call happens on the way down; work **after** it happens on the way back up, in reverse order. Interviewers love this."
+            },
+            {
+              "code": "void f(int n) {\n    if (n == 0) return;\n    printf(\"%d \", n);   /* before the call: 3 2 1 */\n    f(n - 1);\n    printf(\"%d \", n);   /* after the call: 1 2 3 */\n}\n/* f(3) prints: 3 2 1 1 2 3 */",
+              "lang": "c"
+            },
+            {
+              "h": "Cost of naive recursion"
+            },
+            {
+              "p": "Naive Fibonacci recomputes the same values repeatedly: the number of calls grows like 1.6^n, so `fib(50)` takes minutes. Counting calls is a common question. With `fib(n) = n` for `n <= 1`, calls satisfy C(n) = 1 + C(n-1) + C(n-2) with C(0) = C(1) = 1, giving C(2) = 3, C(3) = 5, C(4) = 9, C(5) = 15. Memoization or a simple loop makes it O(n)."
+            },
+            {
+              "h": "Tail recursion"
+            },
+            {
+              "p": "A call is a **tail call** when it is the very last thing the function does, with nothing left to compute afterwards. `return n * factorial(n - 1);` is **not** tail recursive because the multiplication happens after the call returns. Passing an accumulator fixes that:"
+            },
+            {
+              "code": "long fact_tail(int n, long acc) {\n    if (n <= 1) return acc;\n    return fact_tail(n - 1, acc * n);   /* nothing to do after the call */\n}\n/* fact_tail(5, 1) -> fact_tail(4, 5) -> fact_tail(3, 20) -> fact_tail(2, 60) -> fact_tail(1, 120) -> 120 */",
+              "lang": "c"
+            },
+            {
+              "p": "gcc at `-O2` usually turns tail calls into a jump, so the recursion runs in constant stack space like a loop. The C standard does **not** guarantee this, and at `-O0` it does not happen, so do not rely on it for very deep recursion."
+            },
+            {
+              "h": "Recursion vs iteration"
+            },
+            {
+              "table": {
+                "head": [
+                  "Aspect",
+                  "Recursion",
+                  "Iteration"
+                ],
+                "rows": [
+                  [
+                    "Memory",
+                    "O(depth) stack frames",
+                    "O(1) extra, usually"
+                  ],
+                  [
+                    "Speed",
+                    "Call overhead per step",
+                    "No call overhead"
+                  ],
+                  [
+                    "Risk",
+                    "Stack overflow on deep input",
+                    "Infinite loop at worst"
+                  ],
+                  [
+                    "Best for",
+                    "Trees, divide and conquer, backtracking",
+                    "Simple linear repetition"
+                  ]
+                ]
+              }
+            }
+          ],
+          "keyPoints": [
+            "Every recursion needs a reachable base case; otherwise the stack overflows.",
+            "Each call has its own frame, so locals are independent across calls.",
+            "Code before the recursive call runs top-down; code after it runs bottom-up.",
+            "Naive Fibonacci is exponential; memoize or iterate.",
+            "Tail calls can be optimised into loops by gcc -O2, but C does not guarantee it."
+          ],
+          "interviewQs": [
+            {
+              "q": "What causes a stack overflow in a recursive function?",
+              "a": "Each call pushes a new stack frame. If the base case is missing or unreachable, or the input makes the recursion very deep, frames accumulate until the stack limit (about 8 MB on Linux) is exceeded and the process gets a segmentation fault."
+            },
+            {
+              "q": "What is tail recursion?",
+              "a": "A function is tail recursive when the recursive call is its final action and its result is returned directly with no further computation. Compilers can then reuse the current frame, turning the recursion into a loop. gcc does this with optimisation enabled, but C does not require it."
+            },
+            {
+              "q": "When would you prefer recursion over iteration?",
+              "a": "When the problem is naturally recursive, such as tree traversals, divide and conquer like merge sort, or backtracking, because the code is much clearer. For simple linear repetition or very deep inputs, iteration avoids call overhead and stack overflow."
+            }
+          ]
+        },
+        {
+          "id": "function-pointers",
+          "title": "Function Pointers",
+          "summary": "Declaring and calling function pointers, callbacks, dispatch tables and qsort comparators.",
+          "body": [
+            {
+              "h": "Syntax"
+            },
+            {
+              "p": "A function's name evaluates to its address, so you can store it in a pointer and call through it. The parentheses around `*fp` are essential."
+            },
+            {
+              "code": "#include <stdio.h>\n\nint add(int a, int b) { return a + b; }\nint sub(int a, int b) { return a - b; }\n\nint main(void) {\n    int (*fp)(int, int) = add;     /* same as = &add */\n    printf(\"%d\\n\", fp(2, 3));      /* 5 */\n    printf(\"%d\\n\", (*fp)(2, 3));   /* 5: both call forms are valid */\n    fp = sub;\n    printf(\"%d\\n\", fp(2, 3));      /* -1 */\n    return 0;\n}",
+              "lang": "c"
+            },
+            {
+              "table": {
+                "head": [
+                  "Declaration",
+                  "Meaning"
+                ],
+                "rows": [
+                  [
+                    "`int (*fp)(int);`",
+                    "pointer to a function taking int and returning int"
+                  ],
+                  [
+                    "`int *fp(int);`",
+                    "a function taking int and returning `int *` (not a pointer variable)"
+                  ],
+                  [
+                    "`int (*ops[4])(int, int);`",
+                    "array of 4 function pointers"
+                  ],
+                  [
+                    "`void (*signal(int, void (*)(int)))(int);`",
+                    "`signal` takes an int and a handler, and returns the old handler"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "A `typedef` makes this readable: `typedef int (*binop)(int, int);` then `binop ops[4];`."
+            },
+            {
+              "h": "Dispatch tables"
+            },
+            {
+              "p": "An array of function pointers replaces a long `switch`: index by an opcode or menu choice and call. Interpreters, state machines and device-driver tables (a struct of function pointers is how C does polymorphism) use this pattern."
+            },
+            {
+              "code": "int mul(int a, int b) { return a * b; }\nint (*ops[])(int, int) = { add, sub, mul };\nprintf(\"%d\\n\", ops[2](4, 5));   /* 20 */",
+              "lang": "c"
+            },
+            {
+              "h": "Callbacks: qsort"
+            },
+            {
+              "p": "A **callback** is a function you hand to another function to call later. The standard library's `qsort` sorts any array because you supply the comparison. The comparator receives `const void *` pointers to two elements and returns negative, zero or positive."
+            },
+            {
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint cmp_asc(const void *a, const void *b) {\n    int x = *(const int *)a;\n    int y = *(const int *)b;\n    return (x > y) - (x < y);      /* -1, 0 or 1 without overflow */\n}\n\nint main(void) {\n    int arr[] = {5, 2, 9, 1, 7};\n    size_t n = sizeof arr / sizeof arr[0];\n    qsort(arr, n, sizeof arr[0], cmp_asc);\n    for (size_t i = 0; i < n; i++) printf(\"%d \", arr[i]);   /* 1 2 5 7 9 */\n    printf(\"\\n\");\n    return 0;\n}",
+              "lang": "c"
+            },
+            {
+              "p": "The tempting `return x - y;` is a known bug: for values like `INT_MIN` and `1` the subtraction overflows (undefined behaviour) and can give the wrong sign. For descending order swap the operands. Other standard callbacks: `bsearch`, `atexit`, `signal` and `pthread_create`."
+            },
+            {
+              "h": "Rules to remember"
+            },
+            {
+              "list": [
+                "Function pointers cannot do arithmetic, and ISO C does not define converting them to `void *` (POSIX requires it to work for `dlsym`).",
+                "Calling through a pointer whose type does not match the function's real type is undefined behaviour.",
+                "An uninitialised or NULL function pointer crashes when called; check before calling optional callbacks."
+              ]
+            }
+          ],
+          "keyPoints": [
+            "`int (*fp)(int, int)` is a pointer to function; `int *fp(int, int)` is a function returning `int *`.",
+            "`fp(x)` and `(*fp)(x)` are equivalent calls; `f` and `&f` give the same address.",
+            "Arrays of function pointers make dispatch tables; structs of them give polymorphism.",
+            "qsort comparators take `const void *` and return negative, zero or positive.",
+            "Avoid `return a - b` in comparators: it can overflow."
+          ],
+          "interviewQs": [
+            {
+              "q": "What is a function pointer and where is it used?",
+              "a": "It is a variable that stores the address of a function so the function can be called indirectly. It is used for callbacks such as qsort comparators and signal handlers, for dispatch tables in interpreters and state machines, and for plug-in style interfaces like the file_operations struct in Linux drivers."
+            },
+            {
+              "q": "How does qsort sort an array of any type?",
+              "a": "It works on raw memory: it takes the base address as void *, the element count and the element size, and calls a user-supplied comparator with pointers to two elements. The comparator casts them to the real type and returns negative, zero or positive, so qsort never needs to know the type."
+            },
+            {
+              "q": "Why is `return *(int *)a - *(int *)b;` a risky comparator?",
+              "a": "The subtraction can overflow for operands of large magnitude and opposite sign, which is undefined behaviour and can produce a result with the wrong sign, corrupting the sort. Using `(x > y) - (x < y)` returns -1, 0 or 1 safely."
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "q": "What does this print?\nvoid swap(int a, int b) { int t = a; a = b; b = t; }\n\nint main(void) {\n    int x = 1, y = 2;\n    swap(x, y);\n    printf(\"%d %d\\n\", x, y);\n    return 0;\n}",
+          "options": [
+            "2 1",
+            "1 1",
+            "1 2",
+            "2 2"
+          ],
+          "answer": 2,
+          "explain": "C passes by value: `swap` exchanges its own copies `a` and `b`. The caller's `x` and `y` are untouched."
+        },
+        {
+          "q": "What does `f(3)` print?\nvoid f(int n) {\n    if (n == 0) return;\n    printf(\"%d \", n);\n    f(n - 1);\n    printf(\"%d \", n);\n}",
+          "options": [
+            "3 2 1 1 2 3",
+            "3 2 1",
+            "1 2 3 3 2 1",
+            "3 2 1 0 1 2 3"
+          ],
+          "answer": 0,
+          "explain": "The first printf runs on the way down (3 2 1). `f(0)` returns without printing. The second printf runs as each call returns, innermost first (1 2 3)."
+        },
+        {
+          "q": "What does `f(7)` return?\nint f(int n) {\n    if (n <= 1) return 1;\n    return n * f(n - 2);\n}",
+          "options": [
+            "5040",
+            "105",
+            "48",
+            "35"
+          ],
+          "answer": 1,
+          "explain": "f(7) = 7 × f(5) = 7 × 5 × f(3) = 7 × 5 × 3 × f(1) = 7 × 5 × 3 × 1 = 105."
+        },
+        {
+          "q": "How many times is `fib` called in total (including the first call) when evaluating `fib(5)`?\nint fib(int n) {\n    if (n <= 1) return n;\n    return fib(n - 1) + fib(n - 2);\n}",
+          "options": [
+            "5",
+            "9",
+            "8",
+            "15"
+          ],
+          "answer": 3,
+          "explain": "Calls C(n) = 1 + C(n-1) + C(n-2) with C(0) = C(1) = 1. So C(2) = 3, C(3) = 5, C(4) = 9, C(5) = 1 + 9 + 5 = 15."
+        },
+        {
+          "q": "What does the declaration `int *f(int);` declare?",
+          "options": [
+            "A pointer to a function taking int and returning int",
+            "A function taking int and returning a pointer to int",
+            "An array of int pointers",
+            "A pointer to an int initialised by a function"
+          ],
+          "answer": 1,
+          "explain": "Without parentheses around `*f`, the `()` binds first, so `f` is a function returning `int *`. A function pointer would be `int (*f)(int);`."
+        },
+        {
+          "q": "What does this print?\nvoid reset(int *p) { p = NULL; }\n\nint main(void) {\n    int x = 5;\n    int *q = &x;\n    reset(q);\n    printf(\"%d\\n\", *q);\n    return 0;\n}",
+          "options": [
+            "Segmentation fault",
+            "0",
+            "Compile error",
+            "5"
+          ],
+          "answer": 3,
+          "explain": "`reset` receives a copy of the pointer and sets only that copy to NULL. `q` in main still points to `x`, so `*q` is 5."
+        },
+        {
+          "q": "A function does `int x = 10; return &x;` and the caller later reads `*ptr`. What is the most accurate description?",
+          "options": [
+            "Undefined behaviour: the pointer dangles once the function returns",
+            "Always reads 10 because the stack memory is never cleared",
+            "Compile error: returning addresses of locals is forbidden",
+            "Reads 0 because locals are zeroed on return"
+          ],
+          "answer": 0,
+          "explain": "`x` lives in the function's stack frame, which ends at return. gcc only warns; the program compiles, but reading through the dangling pointer is undefined behaviour."
+        },
+        {
+          "q": "Which of these is normally stored in a function's stack frame?",
+          "options": [
+            "Memory returned by malloc",
+            "Global variables",
+            "The return address and local variables",
+            "String literals"
+          ],
+          "answer": 2,
+          "explain": "A frame holds the return address, saved registers and automatic locals. malloc memory is on the heap, globals in data/bss and string literals in read-only data."
+        },
+        {
+          "q": "Which statement about tail recursion in C is correct?",
+          "options": [
+            "The C standard guarantees tail calls use constant stack space",
+            "A call like `return n * f(n - 1);` is tail recursive",
+            "Tail recursion is not allowed in C",
+            "gcc can optimise tail calls into jumps at -O2, but the standard does not require it"
+          ],
+          "answer": 3,
+          "explain": "Tail call optimisation is a compiler optimisation, not a language guarantee. `n * f(n - 1)` is not a tail call because the multiplication happens after the call returns."
+        },
+        {
+          "q": "Why is `return *(const int *)a - *(const int *)b;` a poor qsort comparator for arbitrary ints?",
+          "options": [
+            "qsort requires the comparator to return only -1, 0 or 1",
+            "The subtraction can overflow, which is undefined behaviour and may give the wrong sign",
+            "Casting from const void * is not allowed",
+            "It sorts in descending order"
+          ],
+          "answer": 1,
+          "explain": "qsort accepts any negative, zero or positive value, but for operands such as INT_MIN and 1 the subtraction overflows. `(x > y) - (x < y)` avoids this."
+        }
+      ]
+    },
+    {
+      "id": "pointers",
+      "title": "Pointers",
+      "topics": [
+        {
+          "id": "pointer-basics",
+          "title": "Pointer Basics",
+          "summary": "Address-of and dereference, declaring pointers, NULL and generic void pointers.",
+          "body": [
+            {
+              "h": "What a pointer is"
+            },
+            {
+              "p": "A pointer is a variable whose value is a memory **address**. `&x` gives the address of `x`; `*p` follows the address stored in `p` to the object there (dereferencing). The pointer's type says what kind of object lives at that address, which matters for dereferencing and arithmetic."
+            },
+            {
+              "code": "#include <stdio.h>\n\nint main(void) {\n    int x = 10;\n    int *p = &x;                  /* p holds the address of x */\n\n    printf(\"%d\\n\", *p);           /* 10 */\n    *p = 20;                      /* writes to x through p */\n    printf(\"%d\\n\", x);            /* 20 */\n    printf(\"%p %p\\n\", (void *)p, (void *)&x);   /* same address twice */\n    printf(\"%zu %zu\\n\", sizeof p, sizeof *p);   /* 8 4 */\n    return 0;\n}",
+              "lang": "c"
+            },
+            {
+              "table": {
+                "head": [
+                  "Expression",
+                  "Type",
+                  "Meaning"
+                ],
+                "rows": [
+                  [
+                    "`x`",
+                    "`int`",
+                    "the value 20"
+                  ],
+                  [
+                    "`&x`",
+                    "`int *`",
+                    "address of x"
+                  ],
+                  [
+                    "`p`",
+                    "`int *`",
+                    "the address stored in p (same as `&x`)"
+                  ],
+                  [
+                    "`*p`",
+                    "`int`",
+                    "the object p points to (x itself, usable on the left of `=`)"
+                  ],
+                  [
+                    "`&p`",
+                    "`int **`",
+                    "address of the pointer variable p"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "Declaration gotcha"
+            },
+            {
+              "p": "The `*` belongs to each declarator, not to the type. `int *p, q;` declares `p` as `int *` and `q` as a plain `int`. Write one declaration per line or `int *p, *q;`."
+            },
+            {
+              "h": "Size of a pointer"
+            },
+            {
+              "p": "On 64-bit Linux every object pointer is 8 bytes: `char *`, `double *` and `struct big *` all have the same size, because they all store an address. Use `%p` with a `(void *)` cast to print one."
+            },
+            {
+              "h": "NULL"
+            },
+            {
+              "p": "`NULL` is a null pointer constant (gcc defines it as `((void *)0)`). A null pointer is guaranteed not to point at any object, so it is the standard \"points nowhere\" value. Dereferencing it is **undefined behaviour**; on Linux it normally ends in a segmentation fault because page 0 is unmapped. Functions like `malloc` and `fopen` return `NULL` to signal failure, so always check."
+            },
+            {
+              "code": "int *p = NULL;\nif (p != NULL) {       /* or simply: if (p) */\n    printf(\"%d\\n\", *p);\n}",
+              "lang": "c"
+            },
+            {
+              "p": "An uninitialised local pointer is **not** NULL; it holds garbage (a wild pointer). Initialise every pointer, to NULL if nothing else."
+            },
+            {
+              "h": "void pointers"
+            },
+            {
+              "p": "`void *` is a generic pointer: any object pointer converts to it and back **implicitly** in C (no cast needed, unlike C++). That is why `int *a = malloc(n * sizeof *a);` needs no cast. You cannot dereference a `void *` directly, because the compiler does not know the object's size; cast it to a concrete type first. Arithmetic on `void *` is not standard C (gcc allows it as an extension, treating the size as 1)."
+            },
+            {
+              "code": "void print_value(const void *data, char type) {\n    if (type == 'i') printf(\"%d\\n\", *(const int *)data);\n    else if (type == 'd') printf(\"%f\\n\", *(const double *)data);\n}\n/* int n = 7; double d = 2.5; print_value(&n, 'i'); print_value(&d, 'd'); */",
+              "lang": "c"
+            }
+          ],
+          "keyPoints": [
+            "`&` takes an address; `*` dereferences it. The pointer type fixes what is at the address.",
+            "`int *p, q;` makes only p a pointer.",
+            "All object pointers are 8 bytes on 64-bit Linux.",
+            "Dereferencing NULL is undefined behaviour (usually a segfault); check return values for NULL.",
+            "`void *` converts implicitly to other object pointers in C but cannot be dereferenced."
+          ],
+          "interviewQs": [
+            {
+              "q": "What is a pointer?",
+              "a": "A pointer is a variable that stores the memory address of another object. Its type tells the compiler what kind of object is at that address, so dereferencing reads the right number of bytes and arithmetic steps by the right size."
+            },
+            {
+              "q": "What is a void pointer and when is it used?",
+              "a": "A void pointer is a generic pointer that can hold the address of any object type. It is used for generic interfaces such as malloc, memcpy and qsort. It must be cast to a concrete pointer type before it is dereferenced."
+            },
+            {
+              "q": "What is the size of a pointer to char compared with a pointer to double?",
+              "a": "They are the same, 8 bytes on a 64-bit system, because both store an address. The pointed-to type affects dereferencing and arithmetic, not the size of the pointer itself."
+            }
+          ]
+        },
+        {
+          "id": "pointer-arithmetic",
+          "title": "Pointer Arithmetic",
+          "summary": "Why p + 1 moves by sizeof(*p) bytes, subtracting pointers and the *p++ family.",
+          "body": [
+            {
+              "h": "Scaling by the element size"
+            },
+            {
+              "p": "Adding an integer `n` to a pointer moves it by `n` **elements**, not `n` bytes. The address actually changes by `n * sizeof(*p)`. This is what makes `*(p + i)` reach the i-th element of an array."
+            },
+            {
+              "table": {
+                "head": [
+                  "Pointer type",
+                  "Starts at",
+                  "p + 1",
+                  "p + 3"
+                ],
+                "rows": [
+                  [
+                    "`char *`",
+                    "1000",
+                    "1001",
+                    "1003"
+                  ],
+                  [
+                    "`int *`",
+                    "1000",
+                    "1004",
+                    "1012"
+                  ],
+                  [
+                    "`double *`",
+                    "1000",
+                    "1008",
+                    "1024"
+                  ],
+                  [
+                    "`struct S *` (sizeof 24)",
+                    "1000",
+                    "1024",
+                    "1072"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "What is allowed"
+            },
+            {
+              "list": [
+                "pointer ± integer, and `++`, `--`, `+=`, `-=` on a pointer.",
+                "pointer − pointer, only when both point into the **same array**: the result is the number of elements between them, of type `ptrdiff_t` (print with `%td`).",
+                "Comparisons (`<`, `>`, `==`) between pointers into the same array; `==` against NULL always works.",
+                "**Not allowed**: adding two pointers, multiplying or dividing pointers.",
+                "A pointer may point anywhere inside an array or **one past the end**, but must not be dereferenced there. Going further is undefined behaviour even without dereferencing."
+              ]
+            },
+            {
+              "h": "Worked example"
+            },
+            {
+              "code": "#include <stdio.h>\n\nint main(void) {\n    int arr[] = {10, 20, 30, 40, 50};\n    int *p = arr;            /* &arr[0] */\n    int *q = &arr[4];\n\n    printf(\"%d\\n\", *(p + 2));               /* 30 */\n    printf(\"%td\\n\", q - p);                 /* 4 elements */\n    printf(\"%td\\n\", (char *)q - (char *)p); /* 16 bytes */\n\n    printf(\"%d\\n\", *p++);    /* 10, then p moves to arr[1] */\n    printf(\"%d\\n\", (*p)++);  /* 20, then arr[1] becomes 21 */\n    printf(\"%d\\n\", *++p);    /* p moves to arr[2], prints 30 */\n    printf(\"%d\\n\", ++*p);    /* arr[2] becomes 31, prints 31 */\n    return 0;\n}",
+              "lang": "c"
+            },
+            {
+              "h": "The *p++ family"
+            },
+            {
+              "table": {
+                "head": [
+                  "Expression",
+                  "Equivalent",
+                  "Effect"
+                ],
+                "rows": [
+                  [
+                    "`*p++`",
+                    "`*(p++)`",
+                    "yields `*p`, then advances the pointer"
+                  ],
+                  [
+                    "`(*p)++`",
+                    "",
+                    "yields `*p`, then increments the pointed-to value"
+                  ],
+                  [
+                    "`*++p`",
+                    "`*(++p)`",
+                    "advances the pointer, then yields the new `*p`"
+                  ],
+                  [
+                    "`++*p`",
+                    "`++(*p)`",
+                    "increments the value, yields the new value"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Postfix `++` binds tighter than unary `*`; prefix `++` and `*` have equal precedence and group right to left. The idiom `while (*dst++ = *src++);` copies a string: it copies each character, including the final `'\\0'`, which then ends the loop."
+            },
+            {
+              "h": "Bytes and endianness"
+            },
+            {
+              "p": "Casting to `unsigned char *` lets you walk an object byte by byte. x86-64 is **little-endian**: the least significant byte is stored at the lowest address."
+            },
+            {
+              "code": "unsigned int n = 0x11223344;\nunsigned char *b = (unsigned char *)&n;\nprintf(\"%x %x\\n\", b[0], b[3]);   /* 44 11 on x86-64 */",
+              "lang": "c"
+            }
+          ],
+          "keyPoints": [
+            "`p + n` moves `n * sizeof(*p)` bytes.",
+            "Pointer subtraction within one array gives an element count (`ptrdiff_t`).",
+            "Pointers may point one past the end of an array but not be dereferenced there.",
+            "`*p++` advances the pointer; `(*p)++` increments the value.",
+            "x86-64 is little-endian: the lowest address holds the least significant byte."
+          ],
+          "interviewQs": [
+            {
+              "q": "If an int pointer p holds address 1000, what is p + 1?",
+              "a": "It is 1004 on a system with 4-byte int. Pointer arithmetic is scaled by the size of the pointed-to type, so adding 1 moves to the next int, not the next byte."
+            },
+            {
+              "q": "Can you add two pointers?",
+              "a": "No. Adding two addresses has no meaning and is a compile error. You can add an integer to a pointer, and subtract two pointers into the same array to get the number of elements between them."
+            },
+            {
+              "q": "What is the difference between *p++ and (*p)++?",
+              "a": "*p++ parses as *(p++): it yields the value p points to and then advances the pointer. (*p)++ yields the value and then increments the value itself, leaving the pointer where it was."
+            }
+          ]
+        },
+        {
+          "id": "pointers-and-arrays",
+          "title": "Pointers and Arrays",
+          "summary": "Array decay, arr vs &arr vs &arr[0], and why sizeof gives 8 inside a function.",
+          "body": [
+            {
+              "h": "Array decay"
+            },
+            {
+              "p": "An array is **not** a pointer, but in most expressions an array name is automatically converted (\"decays\") to a pointer to its first element. That is why you can write `int *p = arr;` and why `arr[i]` is defined as `*(arr + i)`. Since addition commutes, `i[arr]` also works (a party trick, never write it)."
+            },
+            {
+              "p": "Decay does **not** happen in three places: as the operand of `sizeof`, as the operand of `&`, and when a string literal initialises a char array."
+            },
+            {
+              "h": "arr vs &arr vs &arr[0]"
+            },
+            {
+              "table": {
+                "head": [
+                  "Expression",
+                  "Type",
+                  "Value",
+                  "Value + 1 moves by"
+                ],
+                "rows": [
+                  [
+                    "`arr` (decayed)",
+                    "`int *`",
+                    "address of element 0",
+                    "4 bytes"
+                  ],
+                  [
+                    "`&arr[0]`",
+                    "`int *`",
+                    "address of element 0",
+                    "4 bytes"
+                  ],
+                  [
+                    "`&arr`",
+                    "`int (*)[5]`",
+                    "address of element 0",
+                    "20 bytes (the whole array)"
+                  ],
+                  [
+                    "`sizeof arr`",
+                    "`size_t`",
+                    "20",
+                    "not a pointer"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "All three print the same address, but their types differ, and the type decides how far `+ 1` moves. A classic question uses this:"
+            },
+            {
+              "code": "int a[5] = {1, 2, 3, 4, 5};\nint *p = (int *)(&a + 1);    /* one past the end of the whole array */\nprintf(\"%d\\n\", *(p - 1));    /* 5: the last element */",
+              "lang": "c"
+            },
+            {
+              "h": "sizeof inside a function"
+            },
+            {
+              "p": "A parameter declared as an array is **adjusted to a pointer**. `void f(int a[])` and `void f(int a[100])` both mean `void f(int *a)`, so `sizeof a` is 8, not the array size. gcc even warns (`-Wsizeof-array-argument`). Always pass the length separately."
+            },
+            {
+              "code": "#include <stdio.h>\n\nvoid f(int a[]) {\n    printf(\"%zu\\n\", sizeof a);        /* 8: a is an int * */\n}\n\nint main(void) {\n    int arr[5] = {1, 2, 3, 4, 5};\n    size_t n = sizeof arr / sizeof arr[0];\n    printf(\"%zu %zu\\n\", sizeof arr, n);                  /* 20 5 */\n    printf(\"%p %p\\n\", (void *)(arr + 1), (void *)(&arr + 1));  /* 4 bytes vs 20 bytes past arr */\n    f(arr);\n    return 0;\n}",
+              "lang": "c"
+            },
+            {
+              "h": "Array vs pointer"
+            },
+            {
+              "table": {
+                "head": [
+                  "",
+                  "`int arr[5]`",
+                  "`int *p`"
+                ],
+                "rows": [
+                  [
+                    "Storage",
+                    "5 ints, 20 bytes",
+                    "one address, 8 bytes"
+                  ],
+                  [
+                    "`sizeof`",
+                    "20",
+                    "8"
+                  ],
+                  [
+                    "Assignable?",
+                    "No: `arr = p;` is an error",
+                    "Yes: `p = arr;`"
+                  ],
+                  [
+                    "`arr++` / `p++`",
+                    "Error",
+                    "Fine"
+                  ],
+                  [
+                    "`&` gives",
+                    "`int (*)[5]`",
+                    "`int **`"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "Pointer to array vs array of pointers"
+            },
+            {
+              "p": "`int (*pa)[5];` is one pointer to an array of 5 ints (used for 2D arrays). `int *ap[5];` is an array of 5 pointers to int. Read declarations from the name outward: brackets and parentheses bind tighter than `*`."
+            }
+          ],
+          "keyPoints": [
+            "Arrays decay to a pointer to the first element, except with sizeof, & and string initialisers.",
+            "`arr[i]` is `*(arr + i)`.",
+            "`arr`, `&arr[0]` and `&arr` have the same address but `&arr + 1` skips the whole array.",
+            "Array parameters are really pointers, so `sizeof` gives 8 inside the function.",
+            "Arrays cannot be assigned or incremented; pointers can."
+          ],
+          "interviewQs": [
+            {
+              "q": "Is an array the same as a pointer in C?",
+              "a": "No. An array is a block of elements with a fixed size, while a pointer is a variable holding one address. Arrays decay to pointers in most expressions, which makes them look similar, but sizeof, & and assignment behave differently."
+            },
+            {
+              "q": "What is the difference between arr and &arr?",
+              "a": "Both hold the same address, but arr decays to int * (pointer to the first element) while &arr has type int (*)[N] (pointer to the whole array). So arr + 1 moves by one element and &arr + 1 moves past the entire array."
+            },
+            {
+              "q": "Why does sizeof on an array parameter give the wrong answer?",
+              "a": "Array parameters are adjusted to pointers, so inside the function sizeof gives the size of a pointer, 8 bytes on 64-bit systems. The length is lost, which is why C functions take a separate size argument."
+            }
+          ]
+        },
+        {
+          "id": "double-pointers",
+          "title": "Double Pointers",
+          "summary": "Pointers to pointers, and using them to change a caller's pointer inside a function.",
+          "body": [
+            {
+              "h": "Pointer to pointer"
+            },
+            {
+              "p": "A pointer is itself a variable with an address, so you can point to it. `int **pp` holds the address of an `int *`. Each `*` peels off one level."
+            },
+            {
+              "code": "int x = 5;\nint *p = &x;\nint **pp = &p;\n\n**pp = 10;                              /* changes x */\nprintf(\"%d %d %d\\n\", x, *p, **pp);      /* 10 10 10 */",
+              "lang": "c"
+            },
+            {
+              "table": {
+                "head": [
+                  "Expression",
+                  "Type",
+                  "Value"
+                ],
+                "rows": [
+                  [
+                    "`pp`",
+                    "`int **`",
+                    "address of p"
+                  ],
+                  [
+                    "`*pp`",
+                    "`int *`",
+                    "value of p = address of x"
+                  ],
+                  [
+                    "`**pp`",
+                    "`int`",
+                    "value of x"
+                  ],
+                  [
+                    "`&pp`",
+                    "`int ***`",
+                    "address of pp"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "Main use: changing the caller's pointer"
+            },
+            {
+              "p": "Because C passes by value, a function that receives an `int *` gets a copy of the pointer; assigning to it changes only the copy. To make the caller's pointer point somewhere new (allocate memory, advance it, set it to NULL), pass the **address of the pointer**."
+            },
+            {
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n\nvoid alloc_bad(int *p) {\n    p = malloc(sizeof *p);      /* only the local copy changes; memory is leaked */\n}\n\nint alloc_good(int **pp) {\n    *pp = malloc(sizeof **pp);  /* writes into the caller's pointer */\n    return *pp != NULL;\n}\n\nint main(void) {\n    int *a = NULL;\n    alloc_bad(a);\n    printf(\"%s\\n\", a == NULL ? \"still NULL\" : \"allocated\");   /* still NULL */\n\n    if (alloc_good(&a)) {\n        *a = 42;\n        printf(\"%d\\n\", *a);     /* 42 */\n        free(a);\n    }\n    return 0;\n}",
+              "lang": "c"
+            },
+            {
+              "h": "Linked list insertion at the head"
+            },
+            {
+              "p": "Inserting at the front of a list changes the head pointer itself, so the function takes `Node **head`. The alternative is returning the new head and making the caller assign it."
+            },
+            {
+              "code": "typedef struct Node { int data; struct Node *next; } Node;\n\nvoid push(Node **head, int value) {\n    Node *n = malloc(sizeof *n);\n    if (!n) return;\n    n->data = value;\n    n->next = *head;   /* old first node */\n    *head = n;         /* caller's head now points to the new node */\n}\n/* Node *list = NULL; push(&list, 3); push(&list, 7);  ->  7 -> 3 */",
+              "lang": "c"
+            },
+            {
+              "h": "Other places you meet `**`"
+            },
+            {
+              "list": [
+                "`int main(int argc, char **argv)`: `argv` is an array of strings, which decays to `char **`.",
+                "Dynamic 2D arrays built as an array of row pointers: `int **m = malloc(rows * sizeof *m);` then allocate each row.",
+                "Functions that return a result through an output pointer, such as `strtol(str, &end, 10)`, where `end` is a `char *`.",
+                "Deleting from a linked list with a `Node **` cursor removes the special case for the head node."
+              ]
+            },
+            {
+              "p": "Common bug: writing `*pp = value` when `pp` itself was never initialised to point at a real pointer. Each level must point to valid memory before you dereference it."
+            }
+          ],
+          "keyPoints": [
+            "`int **pp` stores the address of an `int *`; `**pp` reaches the int.",
+            "To change a caller's pointer inside a function, pass its address (`&ptr`).",
+            "Assigning to an `int *` parameter changes only the local copy.",
+            "Head insertion and deletion in linked lists take `Node **head`.",
+            "`char **argv` and row-pointer 2D arrays are everyday double pointers."
+          ],
+          "interviewQs": [
+            {
+              "q": "Why would you pass a double pointer to a function?",
+              "a": "When the function must change the caller's pointer itself, for example to allocate memory and hand it back, insert at the head of a linked list, or set the pointer to NULL after freeing. A single pointer parameter is a copy, so changes to it are lost."
+            },
+            {
+              "q": "What is wrong with `void init(int *p) { p = malloc(100); }`?",
+              "a": "p is a local copy of the caller's pointer, so the caller never sees the new address and the allocated memory is leaked when the function returns. It should take int **p and assign *p, or return the pointer."
+            },
+            {
+              "q": "What is char **argv?",
+              "a": "It is the array of command-line argument strings passed to main. Each element is a char * pointing to one null-terminated argument, argv[0] is usually the program name, and argv[argc] is a null pointer."
+            }
+          ]
+        },
+        {
+          "id": "const-and-pointers",
+          "title": "const and Pointers",
+          "summary": "const int * vs int * const vs const int * const, and reading declarations right to left.",
+          "body": [
+            {
+              "h": "Read right to left"
+            },
+            {
+              "p": "Start at the variable name and read outward to the left. `const` applies to whatever is immediately to its left, or to the right if nothing is on its left. So `const int *p` and `int const *p` are the same thing."
+            },
+            {
+              "table": {
+                "head": [
+                  "Declaration",
+                  "Read as",
+                  "Change `*p`?",
+                  "Change `p`?"
+                ],
+                "rows": [
+                  [
+                    "`const int *p` / `int const *p`",
+                    "p is a pointer to const int",
+                    "No",
+                    "Yes"
+                  ],
+                  [
+                    "`int *const p`",
+                    "p is a const pointer to int",
+                    "Yes",
+                    "No (must be initialised)"
+                  ],
+                  [
+                    "`const int *const p`",
+                    "p is a const pointer to const int",
+                    "No",
+                    "No"
+                  ]
+                ]
+              }
+            },
+            {
+              "code": "int a = 1, b = 2;\n\nconst int *p1 = &a;\n*p1 = 5;          /* error: assignment of read-only location */\np1 = &b;          /* OK */\n\nint *const p2 = &a;\n*p2 = 5;          /* OK: a becomes 5 */\np2 = &b;          /* error: assignment of read-only variable p2 */\n\nconst int *const p3 = &a;\n*p3 = 5;          /* error */\np3 = &b;          /* error */",
+              "lang": "c"
+            },
+            {
+              "p": "\"Pointer to const\" only means you cannot modify the object **through this pointer**. The object itself may still change through another name: after `const int *p = &a;`, writing `a = 9;` is fine and `*p` then reads 9."
+            },
+            {
+              "h": "const in function parameters"
+            },
+            {
+              "p": "`size_t strlen(const char *s);` promises the function will not modify the string. It documents intent, lets you pass string literals and pointers to const data, and the compiler enforces it inside the function. Converting `int *` to `const int *` is implicit; the reverse needs a cast, and actually modifying an object that was defined `const` through such a cast is **undefined behaviour**."
+            },
+            {
+              "code": "void print_all(const int *arr, size_t n) {\n    for (size_t i = 0; i < n; i++)\n        printf(\"%d \", arr[i]);\n    /* arr[0] = 0;  would be a compile error */\n}",
+              "lang": "c"
+            },
+            {
+              "h": "Gotchas"
+            },
+            {
+              "list": [
+                "In C, a `const int` variable is **not** a constant expression (unlike C++). The standard does not allow it as a `case` label or a file-scope array size (some compilers accept it as an extension); use `#define` or an `enum` constant instead. Inside a function, `int arr[n];` with `const int n` creates a variable-length array.",
+                "String literals have type `char[]` in C, yet modifying them is undefined. Declare pointers to them as `const char *` so the compiler catches mistakes.",
+                "With `typedef int *IntPtr;`, `const IntPtr p` is `int *const p` (a const pointer), not a pointer to const. The typedef is treated as a unit.",
+                "`int **` does not convert implicitly to `const int **`; gcc warns, because allowing it could let you sneak a const object's address into a non-const pointer."
+              ]
+            }
+          ],
+          "keyPoints": [
+            "Read declarations right to left: `int *const p` is a const pointer to int.",
+            "`const int *p` and `int const *p` are identical: the data is read-only through p.",
+            "A const pointer must be initialised and cannot be reseated.",
+            "Use `const T *` parameters for inputs a function must not modify.",
+            "A `const int` is not a constant expression in C: no case labels or file-scope array sizes."
+          ],
+          "interviewQs": [
+            {
+              "q": "What is the difference between const int *p and int *const p?",
+              "a": "const int *p is a pointer to a constant int: you cannot change the int through p, but you can make p point elsewhere. int *const p is a constant pointer to int: you can change the int through it, but p itself cannot be reassigned and must be initialised."
+            },
+            {
+              "q": "Can a variable pointed to by a const int * change?",
+              "a": "Yes. The const only restricts access through that pointer. If the object is not itself const, it can be modified directly or through another non-const pointer, and reads through the const pointer will see the new value."
+            },
+            {
+              "q": "Why do library functions like strcpy take const char * for the source?",
+              "a": "It guarantees the function will not modify the source string, allows callers to pass string literals and read-only data without casts, and lets the compiler catch accidental writes inside the function."
+            }
+          ]
+        },
+        {
+          "id": "dangling-wild-and-null-pointers",
+          "title": "Dangling, Wild and NULL Pointers",
+          "summary": "What makes a pointer invalid, how each kind arises and the habits that prevent them.",
+          "body": [
+            {
+              "h": "Three kinds of bad pointer"
+            },
+            {
+              "table": {
+                "head": [
+                  "Kind",
+                  "What it is",
+                  "Typical cause",
+                  "Fix"
+                ],
+                "rows": [
+                  [
+                    "Wild",
+                    "Never initialised; holds a garbage address",
+                    "`int *p;` then `*p = 5;`",
+                    "Initialise every pointer, to NULL if nothing else"
+                  ],
+                  [
+                    "Dangling",
+                    "Points to memory that is no longer valid",
+                    "Using memory after `free`, returning the address of a local, pointer outliving its block",
+                    "Set to NULL after free; never return local addresses"
+                  ],
+                  [
+                    "NULL",
+                    "Deliberately points nowhere",
+                    "Failed `malloc`/`fopen`, end of a linked list",
+                    "Check before dereferencing"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Dereferencing any of them is **undefined behaviour**. A NULL dereference usually crashes immediately, which is the good outcome. Wild and dangling pointers are worse: they may appear to work, silently corrupt other data, and fail far from the bug."
+            },
+            {
+              "h": "Wild pointer"
+            },
+            {
+              "code": "int *p;          /* uninitialised local: garbage address */\n*p = 5;          /* UB: writes to a random location */\n\nint *q = NULL;   /* safe default: crashes predictably if misused */",
+              "lang": "c"
+            },
+            {
+              "h": "Dangling pointers: three ways"
+            },
+            {
+              "code": "/* 1. After free */\nint *p = malloc(sizeof *p);\nfree(p);\n*p = 10;              /* use-after-free: UB */\n\n/* 2. Returning the address of a local */\nint *make(void) {\n    int x = 5;\n    return &x;        /* x dies at return */\n}\n\n/* 3. Pointer outliving the block it points into */\nint *r;\n{\n    int y = 7;\n    r = &y;\n}                      /* y's lifetime ends here */\nprintf(\"%d\\n\", *r);    /* UB */",
+              "lang": "c"
+            },
+            {
+              "p": "Freeing memory does not change the pointer: `p` still holds the old address after `free(p)`. Any other copies of that address dangle too, which is why ownership (who frees what) matters in C."
+            },
+            {
+              "h": "Habits that prevent these bugs"
+            },
+            {
+              "list": [
+                "Initialise pointers at declaration.",
+                "After `free(p)`, write `p = NULL;`. A later accidental `free(p)` becomes harmless because `free(NULL)` does nothing, and a later dereference crashes predictably instead of corrupting memory.",
+                "Check every `malloc`, `calloc`, `realloc` and `fopen` result for NULL.",
+                "Do not keep pointers to stack objects beyond their scope; return values or heap memory instead.",
+                "Compile with `-Wall -Wextra` and test with `-fsanitize=address` or valgrind, which report use-after-free and invalid reads with stack traces."
+              ]
+            },
+            {
+              "code": "#include <stdlib.h>\n\nvoid safe_free(void **pp) {\n    free(*pp);\n    *pp = NULL;\n}\n/* int *a = malloc(40); ...; safe_free((void **)&a);  a is now NULL */",
+              "lang": "c"
+            },
+            {
+              "p": "(Strictly, converting `int **` to `void **` is not portable C; a macro such as `#define FREE(p) do { free(p); (p) = NULL; } while (0)` is the common alternative.)"
+            }
+          ],
+          "keyPoints": [
+            "Wild pointer: never initialised. Dangling: points to freed or expired memory. NULL: points nowhere on purpose.",
+            "Dereferencing any of them is undefined behaviour; NULL usually crashes, the others may corrupt silently.",
+            "`free(p)` does not change `p`; set it to NULL yourself.",
+            "`free(NULL)` is a safe no-op.",
+            "AddressSanitizer and valgrind catch use-after-free and invalid accesses."
+          ],
+          "interviewQs": [
+            {
+              "q": "What is a dangling pointer?",
+              "a": "A pointer that still holds the address of memory that is no longer valid, for example after the memory was freed or after the local variable it pointed to went out of scope. Dereferencing it is undefined behaviour. Setting pointers to NULL after free and never returning local addresses prevents it."
+            },
+            {
+              "q": "What is the difference between a wild pointer and a NULL pointer?",
+              "a": "A wild pointer is uninitialised and holds an unpredictable address, so misuse can corrupt arbitrary memory. A NULL pointer is explicitly set to the null value, can be tested with if (p), and dereferencing it reliably crashes on most systems."
+            },
+            {
+              "q": "Does free() set the pointer to NULL?",
+              "a": "No. free receives a copy of the pointer and only releases the memory; the caller's variable still holds the old address. You should set it to NULL yourself to avoid use-after-free and double free bugs."
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "q": "After `int *p, q;`, what is the type of `q`?",
+          "options": [
+            "int *",
+            "int",
+            "int **",
+            "It is a syntax error"
+          ],
+          "answer": 1,
+          "explain": "The `*` binds to the declarator `p` only. `q` is a plain `int`. Use `int *p, *q;` to declare two pointers."
+        },
+        {
+          "q": "On 64-bit Linux, what is `sizeof(char *)`?",
+          "options": [
+            "1",
+            "4",
+            "2",
+            "8"
+          ],
+          "answer": 3,
+          "explain": "Every object pointer stores a 64-bit address, so it is 8 bytes regardless of the type it points to."
+        },
+        {
+          "q": "An array `int arr[10];` starts at address 2000 (4-byte int). What address does `arr + 3` hold?",
+          "options": [
+            "2003",
+            "2006",
+            "2012",
+            "2024"
+          ],
+          "answer": 2,
+          "explain": "Pointer arithmetic scales by the element size: 2000 + 3 × 4 = 2012."
+        },
+        {
+          "q": "What does this print?\nint a[] = {1, 2, 3, 4};\nint *p = a + 1;\n*p++ = 9;\nprintf(\"%d %d\\n\", *p, a[1]);",
+          "options": [
+            "3 9",
+            "9 9",
+            "2 9",
+            "3 2"
+          ],
+          "answer": 0,
+          "explain": "`*p++ = 9` is `*(p++) = 9`: it writes 9 into a[1], then advances p to a[2]. So `*p` is 3 and a[1] is 9."
+        },
+        {
+          "q": "What does this print?\nint a[5] = {1, 2, 3, 4, 5};\nint *p = (int *)(&a + 1);\nprintf(\"%d\\n\", *(p - 1));",
+          "options": [
+            "1",
+            "2",
+            "Undefined behaviour",
+            "5"
+          ],
+          "answer": 3,
+          "explain": "`&a` has type `int (*)[5]`, so `&a + 1` points one past the whole array (a valid one-past-the-end pointer). Stepping back one int gives a[4], which is 5."
+        },
+        {
+          "q": "On 64-bit Linux, what does `f` print when called with an `int arr[10]`?\nvoid f(int a[10]) {\n    printf(\"%zu\\n\", sizeof a);\n}",
+          "options": [
+            "40",
+            "8",
+            "10",
+            "4"
+          ],
+          "answer": 1,
+          "explain": "An array parameter is adjusted to a pointer, so `a` is an `int *` and `sizeof a` is 8. The `10` in the declaration is ignored."
+        },
+        {
+          "q": "What does this print?\nint a[10];\nint *p = &a[2], *q = &a[7];\nprintf(\"%td\\n\", q - p);",
+          "options": [
+            "20",
+            "7",
+            "5",
+            "-5"
+          ],
+          "answer": 2,
+          "explain": "Subtracting pointers into the same array gives the number of elements between them: 7 - 2 = 5, not the byte difference of 20."
+        },
+        {
+          "q": "Which declaration lets you modify the pointed-to int through `p` but forbids making `p` point elsewhere?",
+          "options": [
+            "int *const p = &x;",
+            "const int *p = &x;",
+            "int const *p = &x;",
+            "const int *const p = &x;"
+          ],
+          "answer": 0,
+          "explain": "Reading right to left, `int *const p` is a const pointer to int. The middle two are pointers to const int (the opposite), and the last forbids both."
+        },
+        {
+          "q": "What does this print?\nvoid change(int **pp) {\n    static int y = 7;\n    *pp = &y;\n}\n\nint main(void) {\n    int x = 3;\n    int *p = &x;\n    change(&p);\n    printf(\"%d %d\\n\", *p, x);\n    return 0;\n}",
+          "options": [
+            "3 3",
+            "7 7",
+            "3 7",
+            "7 3"
+          ],
+          "answer": 3,
+          "explain": "`change` writes through `pp` into main's `p`, so `p` now points to the static `y` (7). `x` was never modified and stays 3. Because `y` is static, the pointer remains valid."
+        },
+        {
+          "q": "After which code is `p` a dangling pointer?",
+          "options": [
+            "int *p = NULL;",
+            "int x = 1; int *p = &x;  (still inside x's scope)",
+            "int *p = malloc(sizeof(int)); free(p);",
+            "static int s; int *p = &s;"
+          ],
+          "answer": 2,
+          "explain": "`free` releases the memory but leaves the old address in `p`, so it now points to invalid memory. The other pointers are NULL or point to objects that are still alive."
+        }
+      ]
+    },
+    {
+      "id": "arrays-and-strings",
+      "title": "Arrays and Strings",
+      "topics": [
+        {
+          "id": "arrays-and-2d-arrays",
+          "title": "Arrays and 2D Arrays",
+          "summary": "Declaring and initialising arrays, row-major layout, address calculation and passing 2D arrays to functions.",
+          "body": [
+            {
+              "h": "Declaration and initialisation"
+            },
+            {
+              "p": "An array is a fixed-size block of contiguous elements of one type. Indexes run from 0 to n-1 and C does **no bounds checking**: reading or writing `a[n]` is undefined behaviour, not an error message."
+            },
+            {
+              "code": "int a[5];                    /* local: garbage values; global/static: all 0 */\nint b[5] = {1, 2};           /* {1, 2, 0, 0, 0}: missing elements are zeroed */\nint c[5] = {0};              /* all zeros */\nint d[] = {4, 5, 6};         /* size deduced: 3 */\nint e[5] = {[3] = 9};        /* designated initialiser (C99): {0, 0, 0, 9, 0} */\n\nsize_t n = sizeof d / sizeof d[0];   /* 3: only works where d is a real array */",
+              "lang": "c"
+            },
+            {
+              "p": "Arrays cannot be assigned or compared as a whole: `a = b` is a compile error and `a == b` compares addresses. Copy with a loop or `memcpy`. C99 also allows **variable-length arrays** (`int v[n];` with runtime `n`), stored on the stack; they are optional since C11 and risky for large `n`."
+            },
+            {
+              "h": "2D arrays are row-major"
+            },
+            {
+              "p": "`int m[3][4]` is an array of 3 rows, each an array of 4 ints, stored as one contiguous block of 12 ints, row after row. The address of `m[i][j]` is `base + (i * COLS + j) * sizeof(int)`."
+            },
+            {
+              "code": "int m[3][4];  memory order:\nm[0][0] m[0][1] m[0][2] m[0][3] | m[1][0] ... m[1][3] | m[2][0] ... m[2][3]\n\nBase 1000, sizeof(int) = 4:\n&m[2][1] = 1000 + (2 * 4 + 1) * 4 = 1000 + 36 = 1036\n\nsizeof m       = 3 * 4 * 4 = 48\nsizeof m[0]    = 4 * 4     = 16   (one row)\nsizeof m[0][0] = 4",
+              "lang": "text"
+            },
+            {
+              "p": "Row-major order is why iterating with the column index in the inner loop is cache-friendly: consecutive accesses touch consecutive addresses. Swapping the loops on a large matrix can be several times slower."
+            },
+            {
+              "h": "Passing 2D arrays"
+            },
+            {
+              "p": "`m` decays to a pointer to its first row, of type `int (*)[4]`. The compiler needs the column count to compute `m[i][j]`, so every dimension except the first must be given."
+            },
+            {
+              "code": "#include <stdio.h>\n\nvoid print(int m[][4], int rows) {           /* same as int (*m)[4] */\n    for (int i = 0; i < rows; i++) {\n        for (int j = 0; j < 4; j++) printf(\"%d \", m[i][j]);\n        printf(\"\\n\");\n    }\n}\n\nvoid print_vla(int rows, int cols, int m[rows][cols]) {   /* C99: any size */\n    for (int i = 0; i < rows; i++)\n        for (int j = 0; j < cols; j++) printf(\"%d \", m[i][j]);\n}\n\nint main(void) {\n    int m[3][4] = {{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}};\n    print(m, 3);\n    print_vla(3, 4, m);\n    return 0;\n}",
+              "lang": "c"
+            },
+            {
+              "table": {
+                "head": [
+                  "Parameter",
+                  "Accepts `int m[3][4]`?",
+                  "Notes"
+                ],
+                "rows": [
+                  [
+                    "`int m[][4]` / `int (*m)[4]`",
+                    "Yes",
+                    "Column count fixed at compile time"
+                  ],
+                  [
+                    "`int rows, int cols, int m[rows][cols]`",
+                    "Yes",
+                    "C99 VLA parameter"
+                  ],
+                  [
+                    "`int **m`",
+                    "No",
+                    "Expects an array of row pointers; gcc warns and indexing reads garbage"
+                  ],
+                  [
+                    "`int m[][]`",
+                    "No",
+                    "Compile error: column count missing"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "Dynamic 2D arrays"
+            },
+            {
+              "p": "Two common layouts: an array of row pointers (`int **`, each row allocated separately, rows can differ in length, many allocations), or one contiguous block via `int (*m)[cols] = malloc(rows * sizeof *m);` which keeps `m[i][j]` syntax, is cache-friendly and needs a single `free(m)`."
+            }
+          ],
+          "keyPoints": [
+            "Partially initialised arrays are zero-filled; uninitialised local arrays hold garbage.",
+            "No bounds checking: out-of-range access is undefined behaviour.",
+            "2D arrays are row-major: &m[i][j] = base + (i * COLS + j) * sizeof(element).",
+            "When passing a 2D array, all dimensions except the first are required.",
+            "`int **` is not compatible with `int[R][C]`."
+          ],
+          "interviewQs": [
+            {
+              "q": "How is a 2D array stored in memory in C?",
+              "a": "In row-major order: all elements of row 0, then row 1, and so on, in one contiguous block. The address of m[i][j] is base + (i × number_of_columns + j) × element_size."
+            },
+            {
+              "q": "Why must you specify the column size when passing a 2D array?",
+              "a": "The array decays to a pointer to its first row, and to compute m[i][j] the compiler must know how many elements each row has. The first dimension is not needed because it only bounds the loop, which C does not check anyway."
+            },
+            {
+              "q": "Can you pass int m[3][4] to a function expecting int **?",
+              "a": "No. int ** expects an array of pointers, each pointing to a row, while m is one contiguous block of ints. The function would treat the first ints as addresses and crash or read garbage. Use int (*m)[4] or a VLA parameter."
+            }
+          ]
+        },
+        {
+          "id": "strings",
+          "title": "Strings",
+          "summary": "Null-terminated char arrays, literals vs arrays, the string.h functions and buffer overflows.",
+          "body": [
+            {
+              "h": "A string is a char array ending in '\\0'"
+            },
+            {
+              "p": "C has no string type. A string is a sequence of `char` ending with the null character `'\\0'` (value 0). Every string function walks memory until it finds that byte, so a missing terminator makes them read past the end."
+            },
+            {
+              "code": "char s[] = \"hello\";        /* 6 bytes: h e l l o \\0 */\nprintf(\"%zu %zu\\n\", sizeof s, strlen(s));   /* 6 5 */\n\nchar t[10] = \"hi\";         /* h i \\0 and 7 more zero bytes */\nchar u[5] = \"hello\";       /* legal in C: exactly 5 bytes, NO terminator, not a string */",
+              "lang": "c"
+            },
+            {
+              "h": "char array vs pointer to a literal"
+            },
+            {
+              "code": "char arr[] = \"hello\";      /* a modifiable copy on the stack */\nchar *ptr = \"hello\";       /* points to a literal in read-only memory */\n\narr[0] = 'H';              /* fine */\nptr[0] = 'H';              /* undefined behaviour: usually a segfault on Linux */",
+              "lang": "c"
+            },
+            {
+              "table": {
+                "head": [
+                  "",
+                  "`char arr[] = \"hello\";`",
+                  "`char *ptr = \"hello\";`"
+                ],
+                "rows": [
+                  [
+                    "Storage",
+                    "array of 6 chars (stack if local)",
+                    "8-byte pointer + literal in .rodata"
+                  ],
+                  [
+                    "`sizeof`",
+                    "6",
+                    "8"
+                  ],
+                  [
+                    "Modify contents?",
+                    "Yes",
+                    "No: undefined behaviour"
+                  ],
+                  [
+                    "Reassign?",
+                    "No (`arr = ...` is an error)",
+                    "Yes, `ptr` can point elsewhere"
+                  ],
+                  [
+                    "Good practice",
+                    "",
+                    "declare as `const char *ptr`"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "string.h essentials"
+            },
+            {
+              "table": {
+                "head": [
+                  "Function",
+                  "Does",
+                  "Watch out for"
+                ],
+                "rows": [
+                  [
+                    "`strlen(s)`",
+                    "length excluding `\\0`, O(n)",
+                    "returns `size_t`; calling it in a loop condition makes the loop O(n²)"
+                  ],
+                  [
+                    "`strcpy(d, s)`",
+                    "copies s including `\\0`",
+                    "no size check: overflows a small `d`"
+                  ],
+                  [
+                    "`strncpy(d, s, n)`",
+                    "copies at most n chars",
+                    "does **not** add `\\0` if s has n or more chars; pads with zeros otherwise"
+                  ],
+                  [
+                    "`strcat(d, s)`",
+                    "appends s to d",
+                    "d needs room for both plus `\\0`"
+                  ],
+                  [
+                    "`strcmp(a, b)`",
+                    "<0, 0 or >0 by lexicographic order",
+                    "returns 0 when equal, so `if (strcmp(a, b))` means different"
+                  ],
+                  [
+                    "`strchr`, `strstr`",
+                    "find a char or substring",
+                    "return NULL when absent"
+                  ],
+                  [
+                    "`memcpy` / `memmove`",
+                    "copy n bytes",
+                    "memcpy with overlapping regions is undefined; use memmove"
+                  ],
+                  [
+                    "`snprintf(d, n, ...)`",
+                    "formatted write, always terminates when n > 0",
+                    "the safe way to build strings"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "Comparing strings"
+            },
+            {
+              "p": "`==` on two strings compares **addresses**, not contents. Two separate arrays holding \"abc\" compare unequal with `==`. Always use `strcmp(a, b) == 0`."
+            },
+            {
+              "h": "Buffer overflows and strncpy"
+            },
+            {
+              "code": "char dst[5];\nstrncpy(dst, \"hello world\", sizeof dst);   /* copies h e l l o, no '\\0' */\ndst[sizeof dst - 1] = '\\0';                /* force termination: \"hell\" */\n\nchar name[10];\n/* gets(name);         removed in C11: no way to limit input */\nfgets(name, sizeof name, stdin);            /* reads at most 9 chars + '\\0' */\nname[strcspn(name, \"\\n\")] = '\\0';           /* fgets keeps the newline; strip it */\n/* scanf(\"%9s\", name); width limit prevents overflow; plain \"%s\" does not */",
+              "lang": "c"
+            },
+            {
+              "p": "Writing past the end of a stack buffer can overwrite the saved return address, the classic **stack smashing** attack. gcc's stack protector detects some cases and aborts with `*** stack smashing detected ***`."
+            },
+            {
+              "h": "Write it yourself"
+            },
+            {
+              "code": "size_t my_strlen(const char *s) {\n    const char *p = s;\n    while (*p) p++;          /* stop at '\\0' */\n    return p - s;\n}\n\nvoid reverse(char *s) {\n    size_t n = strlen(s);\n    if (n == 0) return;      /* avoid n - 1 underflowing */\n    for (size_t i = 0, j = n - 1; i < j; i++, j--) {\n        char t = s[i]; s[i] = s[j]; s[j] = t;\n    }\n}",
+              "lang": "c"
+            }
+          ],
+          "keyPoints": [
+            "Strings end with `'\\0'`; `sizeof` counts it, `strlen` does not.",
+            "`char arr[] = \"x\"` is a modifiable copy; `char *p = \"x\"` points to a read-only literal.",
+            "Compare contents with `strcmp`, never `==`.",
+            "`strncpy` may leave the destination unterminated; prefer `snprintf` or terminate manually.",
+            "Never use `gets`; use `fgets` or width-limited `scanf`."
+          ],
+          "interviewQs": [
+            {
+              "q": "What is the difference between char s[] = \"abc\" and char *s = \"abc\"?",
+              "a": "The first creates a 4-byte array initialised with a copy of the literal, which you can modify; sizeof gives 4. The second creates a pointer to the literal itself, which lives in read-only memory; modifying it is undefined behaviour and sizeof gives the pointer size, 8 bytes."
+            },
+            {
+              "q": "Why is strcpy considered unsafe, and is strncpy the fix?",
+              "a": "strcpy does not know the destination size, so a long source overflows the buffer. strncpy limits the copy, but if the source is too long it leaves the destination without a null terminator, so you must terminate it yourself. snprintf or explicit length checks are safer."
+            },
+            {
+              "q": "What is the difference between memcpy and memmove?",
+              "a": "Both copy n bytes, but memcpy has undefined behaviour if the source and destination overlap, while memmove handles overlap correctly, as if copying through a temporary buffer. memcpy can be slightly faster when overlap is impossible."
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "q": "What does this print?\nchar s[] = \"hello\";\nprintf(\"%zu %zu\\n\", sizeof s, strlen(s));",
+          "options": [
+            "5 5",
+            "6 6",
+            "6 5",
+            "8 5"
+          ],
+          "answer": 2,
+          "explain": "The array holds 5 characters plus the terminating '\\0', so sizeof is 6. strlen stops before the terminator: 5."
+        },
+        {
+          "q": "On 64-bit Linux, what does this print?\nchar *p = \"hello\";\nprintf(\"%zu %zu\\n\", sizeof p, strlen(p));",
+          "options": [
+            "8 5",
+            "6 5",
+            "8 6",
+            "5 5"
+          ],
+          "answer": 0,
+          "explain": "`p` is a pointer, so sizeof gives the pointer size, 8. strlen counts the characters before '\\0': 5."
+        },
+        {
+          "q": "What happens when this runs?\nchar *p = \"hello\";\np[0] = 'H';\nprintf(\"%s\\n\", p);",
+          "options": [
+            "Prints Hello",
+            "Compile error",
+            "Prints hello",
+            "Undefined behaviour: string literals must not be modified"
+          ],
+          "answer": 3,
+          "explain": "Modifying a string literal is undefined behaviour. On Linux the literal sits in read-only memory, so this typically crashes with a segmentation fault. gcc does not reject it at compile time."
+        },
+        {
+          "q": "`int m[3][4]` starts at address 1000 and `sizeof(int)` is 4. What is the address of `m[2][1]`?",
+          "options": [
+            "1024",
+            "1036",
+            "1009",
+            "1028"
+          ],
+          "answer": 1,
+          "explain": "Row-major: (2 × 4 + 1) × 4 = 36 bytes from the start, so 1000 + 36 = 1036."
+        },
+        {
+          "q": "On 64-bit Linux with 4-byte int, what does this print?\nint m[3][4];\nprintf(\"%zu %zu\\n\", sizeof m, sizeof m[1]);",
+          "options": [
+            "48 16",
+            "48 8",
+            "12 4",
+            "8 8"
+          ],
+          "answer": 0,
+          "explain": "`m` is a real array of 12 ints: 48 bytes. `m[1]` is one row, an array of 4 ints: 16 bytes. Neither decays inside sizeof."
+        },
+        {
+          "q": "Which parameter declaration correctly receives an `int m[3][4]` argument?",
+          "options": [
+            "int **m",
+            "int m[][]",
+            "int *m[4]",
+            "int (*m)[4]"
+          ],
+          "answer": 3,
+          "explain": "`m` decays to a pointer to its first row, `int (*)[4]`. `int *m[4]` is an array of 4 pointers (adjusted to `int **`), which is incompatible, and `int m[][]` is missing the column size."
+        },
+        {
+          "q": "What does this print?\nint a[5] = {1, 2};\nprintf(\"%d %d\\n\", a[1], a[3]);",
+          "options": [
+            "2 garbage",
+            "2 0",
+            "1 0",
+            "Compile error"
+          ],
+          "answer": 1,
+          "explain": "When an initialiser list is shorter than the array, the remaining elements are set to 0. So a is {1, 2, 0, 0, 0}."
+        },
+        {
+          "q": "What does this print?\nchar a[] = \"abc\", b[] = \"abc\";\nif (a == b) printf(\"same\\n\");\nelse        printf(\"different\\n\");",
+          "options": [
+            "same",
+            "Compile error",
+            "different",
+            "Undefined behaviour"
+          ],
+          "answer": 2,
+          "explain": "`a` and `b` are two distinct arrays, so they decay to two different addresses. `==` compares the addresses, not the contents. Use `strcmp(a, b) == 0` to compare text."
+        },
+        {
+          "q": "After `char d[4]; strncpy(d, \"abcdef\", 4);`, what is true about `d`?",
+          "options": [
+            "d holds \"abc\" followed by '\\0'",
+            "The call overflows d by 3 bytes",
+            "d holds a, b, c, d and is not null-terminated",
+            "d holds \"abcdef\" truncated with a terminator at d[3]"
+          ],
+          "answer": 2,
+          "explain": "strncpy copies exactly 4 characters because the source is longer, and in that case it never writes '\\0'. Passing d to strlen or printf(\"%s\") would read past the array."
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "title": "Memory Management",
+      "topics": [
+        {
+          "id": "memory-layout",
+          "title": "Memory Layout of a C Program",
+          "summary": "Text, data, bss, heap and stack segments, with every variable of an example program placed in its segment.",
+          "body": [
+            {
+              "h": "The segments"
+            },
+            {
+              "p": "When a C program runs on Linux, its virtual address space is divided into regions. From low addresses to high:"
+            },
+            {
+              "table": {
+                "head": [
+                  "Segment",
+                  "Contains",
+                  "Notes"
+                ],
+                "rows": [
+                  [
+                    "Text (code)",
+                    "compiled machine instructions",
+                    "read-only and executable; shared between processes running the same program"
+                  ],
+                  [
+                    "Read-only data (.rodata)",
+                    "string literals, `const` globals",
+                    "often listed as part of text; writing to it segfaults"
+                  ],
+                  [
+                    "Data",
+                    "globals and statics **initialised to non-zero** values",
+                    "values are stored in the executable file"
+                  ],
+                  [
+                    "BSS",
+                    "globals and statics that are **uninitialised or zero**",
+                    "takes no space in the file; zero-filled by the loader"
+                  ],
+                  [
+                    "Heap",
+                    "`malloc`, `calloc`, `realloc` memory",
+                    "grows upward; managed by the programmer"
+                  ],
+                  [
+                    "Memory-mapped region",
+                    "shared libraries such as libc, `mmap` areas, large mallocs",
+                    "between heap and stack"
+                  ],
+                  [
+                    "Stack",
+                    "stack frames: locals, parameters, return addresses",
+                    "grows downward; ~8 MB limit for the main thread"
+                  ],
+                  [
+                    "Top",
+                    "command-line arguments and environment variables",
+                    "just above the stack"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "Mapping a program to segments"
+            },
+            {
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint g_init = 10;            /* data: initialised, non-zero */\nint g_uninit;               /* bss: uninitialised global */\nstatic int s_zero = 0;      /* bss: explicitly zero still goes to bss */\nconst int limit = 100;      /* rodata */\nchar *msg = \"hi\";           /* msg (the pointer) in data; \"hi\" in rodata */\n\nint square(int x) {         /* function code in text */\n    return x * x;           /* x lives in square's stack frame (or a register) */\n}\n\nint main(void) {\n    int local = 5;                    /* stack */\n    static int count = 3;             /* data: static local, initialised */\n    static int hits;                  /* bss */\n    int *heap = malloc(4 * sizeof *heap);  /* heap holds the 16 bytes; the pointer itself is on the stack */\n    if (!heap) return 1;\n    printf(\"%d\\n\", square(local) + g_init + count + limit);  /* 25 + 10 + 3 + 100 = 138 */\n    free(heap);\n    return 0;\n}",
+              "lang": "c"
+            },
+            {
+              "p": "Rule of thumb: **where** a variable is declared and **whether it has static lifetime** decide its segment. Locals go on the stack; anything global or `static` goes to data or bss depending on its initial value; whatever `malloc` returns lives on the heap, while the pointer holding that address lives wherever the pointer variable was declared."
+            },
+            {
+              "code": "$ gcc prog.c -o prog && size prog\n   text    data     bss     dec     hex filename\n   1650     612      16    2278     8e6 prog      (numbers vary by system)",
+              "lang": "text"
+            },
+            {
+              "h": "Stack vs heap"
+            },
+            {
+              "table": {
+                "head": [
+                  "",
+                  "Stack",
+                  "Heap"
+                ],
+                "rows": [
+                  [
+                    "Allocation",
+                    "automatic on function entry",
+                    "explicit `malloc` / `free`"
+                  ],
+                  [
+                    "Speed",
+                    "very fast (move the stack pointer)",
+                    "slower (allocator searches free lists)"
+                  ],
+                  [
+                    "Size",
+                    "small, fixed (~8 MB)",
+                    "large, limited by RAM and address space"
+                  ],
+                  [
+                    "Lifetime",
+                    "until the function returns",
+                    "until `free` is called"
+                  ],
+                  [
+                    "Typical bugs",
+                    "stack overflow, returning local addresses",
+                    "leaks, double free, use-after-free, fragmentation"
+                  ],
+                  [
+                    "Threads",
+                    "each thread has its own stack",
+                    "shared by all threads"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Why does bss exist? A program with `int big[1000000];` as a global would otherwise carry 4 MB of zeros in its executable. Recording only the size and letting the loader zero the memory keeps the file small."
+            }
+          ],
+          "keyPoints": [
+            "Low to high: text, rodata, data, bss, heap (grows up), mmap region, stack (grows down).",
+            "Initialised non-zero globals/statics go to data; uninitialised or zero ones go to bss.",
+            "String literals and const globals live in read-only data.",
+            "malloc memory is on the heap; the pointer variable itself is wherever it was declared.",
+            "Each thread has its own stack; the heap is shared."
+          ],
+          "interviewQs": [
+            {
+              "q": "Explain the memory layout of a C program.",
+              "a": "The text segment holds code and is read-only. Read-only data holds string literals and const globals. The data segment holds initialised globals and statics, and bss holds zero or uninitialised ones. The heap, used by malloc, grows upward, and the stack, holding function frames, grows downward from high addresses."
+            },
+            {
+              "q": "What is the difference between the data and bss segments?",
+              "a": "Data holds global and static variables with non-zero initial values, which are stored in the executable. Bss holds those that are uninitialised or initialised to zero; only their total size is recorded, and the loader fills them with zeros at start-up, keeping the file small."
+            },
+            {
+              "q": "Where is a static local variable stored?",
+              "a": "In the data segment if it has a non-zero initialiser, otherwise in bss, never on the stack. That is why it keeps its value between calls and exists for the whole run of the program."
+            }
+          ]
+        },
+        {
+          "id": "dynamic-allocation",
+          "title": "Dynamic Memory Allocation",
+          "summary": "malloc, calloc, realloc and free, checking for NULL and growing an array safely.",
+          "body": [
+            {
+              "h": "The four functions (stdlib.h)"
+            },
+            {
+              "table": {
+                "head": [
+                  "Function",
+                  "Does",
+                  "Contents",
+                  "On failure"
+                ],
+                "rows": [
+                  [
+                    "`malloc(size)`",
+                    "allocates `size` bytes",
+                    "indeterminate (garbage)",
+                    "returns NULL"
+                  ],
+                  [
+                    "`calloc(n, size)`",
+                    "allocates `n * size` bytes",
+                    "all bits zero",
+                    "returns NULL; also fails safely if `n * size` overflows"
+                  ],
+                  [
+                    "`realloc(p, size)`",
+                    "resizes the block, possibly moving it",
+                    "old contents kept up to the smaller size; new part is garbage",
+                    "returns NULL and leaves the old block untouched"
+                  ],
+                  [
+                    "`free(p)`",
+                    "releases the block",
+                    "",
+                    "`free(NULL)` does nothing"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "Idioms"
+            },
+            {
+              "code": "int *a = malloc(n * sizeof *a);     /* sizeof *a stays right if a's type changes */\nif (a == NULL) {\n    perror(\"malloc\");\n    return 1;\n}\n/* no cast needed in C: void * converts implicitly */",
+              "lang": "c"
+            },
+            {
+              "list": [
+                "Always check the result for NULL before using it.",
+                "Size by the object: `sizeof *a` rather than `sizeof(int)`.",
+                "Do not cast the result in C. The cast is required in C++, but in C it is noise, and in old C it could hide a missing `#include <stdlib.h>`.",
+                "Only pass `free` a pointer obtained from `malloc`, `calloc` or `realloc`, and only once. Never free stack memory or a pointer into the middle of a block.",
+                "`free` does not need the size: the allocator stores it in a header just before the block. That is also why `sizeof` on a pointer can never tell you how much was allocated."
+              ]
+            },
+            {
+              "h": "realloc safely"
+            },
+            {
+              "p": "If `realloc` fails it returns NULL but the old block is still allocated. Writing `p = realloc(p, n);` overwrites your only pointer with NULL and leaks the block. Use a temporary. `realloc(NULL, n)` behaves like `malloc(n)`. If the block moves, any other pointers into the old block are now dangling."
+            },
+            {
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    size_t cap = 2, n = 0;\n    int *arr = malloc(cap * sizeof *arr);\n    if (!arr) return 1;\n\n    for (int x = 1; x <= 5; x++) {\n        if (n == cap) {                         /* full: double the capacity */\n            cap *= 2;\n            int *tmp = realloc(arr, cap * sizeof *arr);\n            if (!tmp) { free(arr); return 1; }  /* old block still valid: free it */\n            arr = tmp;\n        }\n        arr[n++] = x;\n    }\n    for (size_t i = 0; i < n; i++) printf(\"%d \", arr[i]);   /* 1 2 3 4 5 */\n    printf(\"\\ncap = %zu\\n\", cap);                            /* cap = 8 */\n    free(arr);\n    return 0;\n}",
+              "lang": "c"
+            },
+            {
+              "p": "Trace: capacity starts at 2. Inserting 3 finds the array full, so capacity becomes 4. Inserting 5 finds it full again, so capacity becomes 8. Doubling makes appends amortised O(1), the same idea as C++ `vector`."
+            },
+            {
+              "h": "Allocating 2D arrays and strings"
+            },
+            {
+              "code": "/* one contiguous block, indexable as grid[i][j] */\nint (*grid)[cols] = malloc(rows * sizeof *grid);\n\n/* copying a string: +1 for the terminator */\nchar *copy = malloc(strlen(src) + 1);\nif (copy) strcpy(copy, src);",
+              "lang": "c"
+            },
+            {
+              "p": "Edge cases worth knowing: `malloc(0)` may return NULL or a unique pointer that must not be dereferenced (implementation-defined). On Linux, `malloc` can succeed even when RAM is short because of overcommit; the failure shows up later as the OOM killer. Large requests (128 KB and above by default in glibc) are served with `mmap` instead of the heap."
+            }
+          ],
+          "keyPoints": [
+            "malloc gives garbage, calloc gives zeros, realloc resizes and may move the block.",
+            "Always check for NULL; size with `sizeof *p`; no cast needed in C.",
+            "Use a temporary with realloc: on failure it returns NULL and keeps the old block.",
+            "free only what malloc/calloc/realloc returned, exactly once; free(NULL) is a no-op.",
+            "Remember +1 for the terminator when allocating a string copy."
+          ],
+          "interviewQs": [
+            {
+              "q": "What is the difference between malloc and calloc?",
+              "a": "malloc(size) allocates a block with indeterminate contents. calloc(n, size) allocates space for n elements and sets every byte to zero, and it checks n × size for overflow. calloc can be slightly slower for small blocks because of the zeroing, though for fresh pages the OS already provides zeros."
+            },
+            {
+              "q": "What does realloc do if it cannot grow the block in place?",
+              "a": "It allocates a new block of the requested size, copies the old contents, frees the old block and returns the new address. If no memory is available it returns NULL and leaves the original block intact, so the result must be assigned to a temporary first."
+            },
+            {
+              "q": "How does free know how many bytes to release?",
+              "a": "The allocator stores bookkeeping information, including the block size, in a small header next to the memory it hands out. free reads that header, which is why it takes only the pointer and why passing it anything other than the original pointer corrupts the heap."
+            }
+          ]
+        },
+        {
+          "id": "memory-bugs",
+          "title": "Memory Bugs and Valgrind",
+          "summary": "Leaks, double free, use-after-free and buffer overflows, and how valgrind and AddressSanitizer find them.",
+          "body": [
+            {
+              "h": "The usual suspects"
+            },
+            {
+              "table": {
+                "head": [
+                  "Bug",
+                  "Example",
+                  "Typical symptom"
+                ],
+                "rows": [
+                  [
+                    "Memory leak",
+                    "losing the last pointer to a block",
+                    "memory use grows over time; nothing crashes"
+                  ],
+                  [
+                    "Double free",
+                    "`free(p); free(p);`",
+                    "glibc aborts: `free(): double free detected`"
+                  ],
+                  [
+                    "Use-after-free",
+                    "`free(p); p->x = 1;`",
+                    "silent corruption, crashes later, security holes"
+                  ],
+                  [
+                    "Heap buffer overflow",
+                    "`malloc(strlen(s))` then `strcpy`",
+                    "corrupts allocator metadata or neighbouring data"
+                  ],
+                  [
+                    "Uninitialised read",
+                    "using a malloc'd value before writing it",
+                    "random behaviour that changes between runs"
+                  ],
+                  [
+                    "Invalid free",
+                    "`free(&local)` or `free(p + 1)`",
+                    "crash: `free(): invalid pointer`"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "How leaks happen"
+            },
+            {
+              "code": "void leaks(void) {\n    char *a = malloc(100);\n    a = malloc(200);          /* first block is now unreachable: leaked */\n\n    char *b = malloc(50);\n    if (some_error()) return; /* early return skips free(b): leaked */\n    free(b);\n    free(a);\n}",
+              "lang": "c"
+            },
+            {
+              "p": "A leak is not a crash; it matters for long-running programs such as servers, daemons and embedded systems, which eventually run out of memory. Every allocation needs exactly one owner responsible for freeing it, on every path out of the function (a `goto cleanup` label helps)."
+            },
+            {
+              "h": "The off-by-one string allocation"
+            },
+            {
+              "code": "char *dup = malloc(strlen(src));    /* BUG: no room for '\\0' */\nstrcpy(dup, src);                    /* writes one byte past the block */\n\nchar *ok = malloc(strlen(src) + 1); /* correct */",
+              "lang": "c"
+            },
+            {
+              "h": "Valgrind"
+            },
+            {
+              "p": "Valgrind's Memcheck runs your program on a synthetic CPU and checks every memory access. It needs no recompilation, but `-g` gives file and line numbers. Programs run 10-50x slower."
+            },
+            {
+              "code": "$ gcc -g -O0 prog.c -o prog\n$ valgrind --leak-check=full ./prog\n\n==1234== Invalid write of size 1\n==1234==    at 0x4C2E10F: strcpy (vg_replace_strmem.c:...)\n==1234==    by 0x10916B: main (prog.c:8)\n==1234==  Address 0x4a4b045 is 0 bytes after a block of size 5 alloc'd\n...\n==1234== LEAK SUMMARY:\n==1234==    definitely lost: 100 bytes in 1 blocks\n==1234==    indirectly lost: 0 bytes in 0 blocks\n==1234==      possibly lost: 0 bytes in 0 blocks\n==1234==    still reachable: 0 bytes in 0 blocks",
+              "lang": "text"
+            },
+            {
+              "table": {
+                "head": [
+                  "Leak category",
+                  "Meaning"
+                ],
+                "rows": [
+                  [
+                    "definitely lost",
+                    "no pointer to the block remains: a real leak, fix it"
+                  ],
+                  [
+                    "indirectly lost",
+                    "reachable only from a definitely lost block (e.g. the rest of a leaked linked list)"
+                  ],
+                  [
+                    "possibly lost",
+                    "only a pointer into the middle of the block remains"
+                  ],
+                  [
+                    "still reachable",
+                    "a pointer still exists at exit (e.g. a global); usually harmless"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "AddressSanitizer"
+            },
+            {
+              "p": "`gcc -g -fsanitize=address prog.c` instruments the code at compile time. It runs only about 2x slower and stops at the first error with a precise report for heap, stack and global overflows, use-after-free and double free. Add `-fsanitize=undefined` to catch signed overflow and bad shifts too. Valgrind and ASan should not be combined in one run."
+            }
+          ],
+          "keyPoints": [
+            "Leak: last pointer to a block lost; double free and use-after-free corrupt the heap.",
+            "Free on every exit path; one owner per allocation.",
+            "Allocate `strlen(s) + 1` bytes to copy a string.",
+            "valgrind --leak-check=full: \"definitely lost\" means a real leak.",
+            "AddressSanitizer (-fsanitize=address) is faster and also catches stack and global overflows."
+          ],
+          "interviewQs": [
+            {
+              "q": "What is a memory leak and how do you detect one?",
+              "a": "A leak happens when dynamically allocated memory is never freed and the program loses every pointer to it, so it cannot be reused. Tools such as valgrind --leak-check=full or LeakSanitizer (part of -fsanitize=address) report leaked blocks with the stack trace of the allocation."
+            },
+            {
+              "q": "What happens if you free the same pointer twice?",
+              "a": "It is undefined behaviour. The allocator may corrupt its free lists, which attackers can exploit; modern glibc often detects it and aborts with a double free error. Setting the pointer to NULL after freeing makes a second free harmless."
+            },
+            {
+              "q": "What is use-after-free and why is it dangerous?",
+              "a": "It is accessing memory through a pointer after that memory was freed. The block may already be reused for another object, so reads return wrong data and writes silently corrupt unrelated structures. It is one of the most common sources of security vulnerabilities in C and C++ code."
+            }
+          ]
+        },
+        {
+          "id": "undefined-behaviour",
+          "title": "Undefined Behaviour",
+          "summary": "What undefined, unspecified and implementation-defined mean, the common sources of UB and why optimisers exploit it.",
+          "body": [
+            {
+              "h": "Three kinds of \"not fully defined\""
+            },
+            {
+              "table": {
+                "head": [
+                  "Category",
+                  "Meaning",
+                  "Examples"
+                ],
+                "rows": [
+                  [
+                    "Implementation-defined",
+                    "the compiler picks a behaviour and must document it",
+                    "`sizeof(int)`, whether plain `char` is signed, right shift of a negative number"
+                  ],
+                  [
+                    "Unspecified",
+                    "one of several allowed behaviours, not documented, may vary",
+                    "order in which function arguments are evaluated"
+                  ],
+                  [
+                    "Undefined (UB)",
+                    "the standard imposes no requirements at all",
+                    "signed overflow, NULL dereference, out-of-bounds access"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "With UB the program may crash, appear to work, print nonsense, or behave differently at `-O0` and `-O2`. \"It worked on my machine\" proves nothing. Once UB happens, the whole execution is meaningless; even code that ran before it can appear affected because of reordering."
+            },
+            {
+              "h": "Common sources"
+            },
+            {
+              "list": [
+                "Signed integer overflow (`INT_MAX + 1`), and `INT_MIN / -1`.",
+                "Division or modulo by zero.",
+                "Dereferencing NULL, wild or dangling pointers; use-after-free; double free.",
+                "Array access out of bounds, including reading one past the end.",
+                "Reading an uninitialised automatic variable.",
+                "Modifying a variable twice without sequencing: `i = i++`, `a[i] = i++`.",
+                "Shifting by a negative amount or by at least the type width (`1 << 32` for 32-bit int); left-shifting a negative value or shifting a 1 into the sign bit (`1 << 31`).",
+                "Modifying a string literal or a `const` object.",
+                "Mismatched `printf` format and argument (`printf(\"%d\", 3.5)`).",
+                "Using the value of a non-void function that fell off its end without `return`.",
+                "Accessing an object through an incompatible pointer type (strict aliasing), e.g. reading a `float` through an `int *`."
+              ]
+            },
+            {
+              "h": "Why compilers exploit UB"
+            },
+            {
+              "p": "The optimiser is allowed to assume UB **never happens**, and it uses that to generate faster code. That assumption can delete checks programmers thought were protecting them."
+            },
+            {
+              "code": "int will_overflow(int x) {\n    return x + 1 < x;      /* intended overflow check */\n}\n/* gcc -O2 compiles this to \"return 0\": signed x + 1 can never be less than x\n   unless overflow happened, and overflow cannot happen in a valid program. */\n\nint get(int *p) {\n    int v = *p;            /* p dereferenced, so the compiler infers p != NULL */\n    if (p == NULL)         /* this check may be deleted as dead code */\n        return -1;\n    return v;\n}\n\nfor (int i = 0; i >= 0; i++) { }   /* may become an infinite loop at -O2 */",
+              "lang": "c"
+            },
+            {
+              "p": "The benefit is real: assuming no signed overflow lets loops use 64-bit induction variables and be vectorised; assuming no aliasing lets values stay in registers. A famous Linux kernel bug (2009) had a NULL check removed after a dereference exactly like `get` above."
+            },
+            {
+              "h": "Writing correct checks"
+            },
+            {
+              "code": "#include <limits.h>\n\nint safe_add(int a, int b, int *out) {\n    if ((b > 0 && a > INT_MAX - b) || (b < 0 && a < INT_MIN - b))\n        return 0;                          /* would overflow: refuse */\n    *out = a + b;\n    return 1;\n}\n/* or use the gcc/clang builtin: if (__builtin_add_overflow(a, b, &r)) ... */",
+              "lang": "c"
+            },
+            {
+              "h": "Tools"
+            },
+            {
+              "list": [
+                "`-Wall -Wextra` catch many cases at compile time (sequence points, uninitialised use, format mismatches).",
+                "`-fsanitize=undefined` reports signed overflow, bad shifts and misaligned access at run time; `-fsanitize=address` catches memory errors.",
+                "`-fwrapv` makes signed overflow wrap (used by some projects), `-fno-strict-aliasing` disables aliasing-based optimisation (used by the Linux kernel)."
+              ]
+            }
+          ],
+          "keyPoints": [
+            "Implementation-defined is documented, unspecified is one of several choices, undefined has no rules.",
+            "Signed overflow, NULL or dangling dereference, out-of-bounds, `i = i++` and bad shifts are UB.",
+            "Optimisers assume UB never happens and may delete checks or create infinite loops.",
+            "Check for overflow before the operation, or use `__builtin_add_overflow`.",
+            "Use -Wall -Wextra and -fsanitize=undefined,address to find UB."
+          ],
+          "interviewQs": [
+            {
+              "q": "What is undefined behaviour?",
+              "a": "It is behaviour for which the C standard places no requirements, such as signed overflow or dereferencing a null pointer. The program may crash, work, or do something surprising, and the result can change with the compiler or optimisation level. A correct program must never execute it."
+            },
+            {
+              "q": "What is the difference between undefined, unspecified and implementation-defined behaviour?",
+              "a": "Implementation-defined behaviour must be chosen and documented by the compiler, like the size of int. Unspecified behaviour is one of several allowed outcomes that need not be documented, like argument evaluation order. Undefined behaviour has no constraints at all."
+            },
+            {
+              "q": "Why does `if (x + 1 < x)` not work as an overflow check?",
+              "a": "Signed overflow is undefined, so the compiler assumes it never happens, and under that assumption x + 1 is always greater than x. The optimiser folds the condition to false and removes the check. The fix is to compare against INT_MAX before adding, or use a checked-arithmetic builtin."
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "q": "Where is the global variable `int counter;` (no initialiser) stored?",
+          "options": [
+            "Stack",
+            "BSS",
+            "Heap",
+            "Data segment"
+          ],
+          "answer": 1,
+          "explain": "Uninitialised (and zero-initialised) globals and statics go in bss, which the loader fills with zeros. Initialised non-zero globals go in the data segment."
+        },
+        {
+          "q": "In `void f(void) { static int calls = 5; }`, where does `calls` live?",
+          "options": [
+            "Data segment",
+            "Stack",
+            "BSS",
+            "Heap"
+          ],
+          "answer": 0,
+          "explain": "A static local has static lifetime, so it is not on the stack. Its non-zero initialiser puts it in the data segment."
+        },
+        {
+          "q": "In `char *p = \"hello\";` declared inside main, where are `p` and the characters of \"hello\" stored?",
+          "options": [
+            "Both on the stack",
+            "p on the heap, \"hello\" on the stack",
+            "p on the stack, \"hello\" in read-only data",
+            "Both in the data segment"
+          ],
+          "answer": 2,
+          "explain": "`p` is a local variable, so it is on the stack. The string literal is stored in read-only data (.rodata), and `p` just holds its address."
+        },
+        {
+          "q": "Which is the key difference between `calloc(10, sizeof(int))` and `malloc(10 * sizeof(int))`?",
+          "options": [
+            "calloc allocates on the stack",
+            "calloc memory must be released with a different function",
+            "malloc cannot allocate arrays",
+            "calloc zero-initialises the memory"
+          ],
+          "answer": 3,
+          "explain": "Both allocate 40 bytes on the heap and are released with free. calloc additionally sets every byte to zero (and checks the multiplication for overflow)."
+        },
+        {
+          "q": "Why is `p = realloc(p, new_size);` considered a bug?",
+          "options": [
+            "If realloc fails it returns NULL, the original block is lost and leaked",
+            "realloc always moves the block",
+            "realloc frees the block when new_size is larger",
+            "realloc cannot be passed the same pointer it returned earlier"
+          ],
+          "answer": 0,
+          "explain": "On failure realloc leaves the old block allocated and returns NULL. Assigning straight to `p` overwrites the only pointer to that block. Assign to a temporary and check it first."
+        },
+        {
+          "q": "A dynamic array starts with capacity 1 and doubles its capacity whenever it is full and a new element arrives. What is the capacity after inserting 9 elements?",
+          "options": [
+            "9",
+            "8",
+            "16",
+            "32"
+          ],
+          "answer": 2,
+          "explain": "Capacity grows 1 → 2 (2nd insert) → 4 (3rd) → 8 (5th) → 16 (9th). Eight elements fit in 8, so the 9th insert triggers the last doubling."
+        },
+        {
+          "q": "What is wrong with this code?\nchar *copy = malloc(strlen(src));\nif (copy) strcpy(copy, src);",
+          "options": [
+            "strlen counts the terminator twice",
+            "Nothing, it is correct",
+            "malloc must be cast to char *",
+            "It writes one byte past the block because there is no room for '\\0'"
+          ],
+          "answer": 3,
+          "explain": "strlen excludes the terminator but strcpy copies it, so the block needs strlen(src) + 1 bytes. This one-byte heap overflow is a classic off-by-one bug."
+        },
+        {
+          "q": "What happens when this runs?\nint *p = malloc(sizeof *p);\nfree(p);\np = NULL;\nfree(p);",
+          "options": [
+            "Double free: the program aborts",
+            "Nothing harmful: free(NULL) does nothing",
+            "Undefined behaviour",
+            "Memory leak"
+          ],
+          "answer": 1,
+          "explain": "The block is freed once. After `p = NULL`, the second call is `free(NULL)`, which the standard defines as a no-op. This is exactly why setting pointers to NULL after free is recommended."
+        },
+        {
+          "q": "Which of these is implementation-defined rather than undefined behaviour?",
+          "options": [
+            "Overflow of a signed int",
+            "Dereferencing a NULL pointer",
+            "The value of sizeof(int)",
+            "Executing `i = i++;`"
+          ],
+          "answer": 2,
+          "explain": "The size of int is chosen and documented by each implementation (4 bytes on gcc for x86-64). The other three are undefined behaviour."
+        },
+        {
+          "q": "In a valgrind leak summary, what does \"definitely lost: 64 bytes in 1 blocks\" mean?",
+          "options": [
+            "64 bytes were freed twice",
+            "A 64-byte block was allocated and no pointer to it remained at exit",
+            "64 bytes are still reachable through a global pointer",
+            "The program wrote 64 bytes past a buffer"
+          ],
+          "answer": 1,
+          "explain": "\"Definitely lost\" means the program lost every pointer to the block, a genuine leak. Blocks still pointed to at exit are reported as \"still reachable\" instead."
+        }
+      ]
+    },
+    {
+      "id": "structures-and-more",
+      "title": "Structures and Beyond",
+      "topics": [
+        {
+          "id": "structures-and-unions",
+          "title": "Structures, Unions, Padding and Alignment",
+          "summary": "Struct layout rules, computing sizeof with padding, packing, and how unions share memory.",
+          "body": [
+            {
+              "h": "Structures"
+            },
+            {
+              "code": "struct Point { int x; int y; };\n\nstruct Point a = {1, 2};\nstruct Point b = {.y = 5, .x = 3};   /* designated initialisers */\nstruct Point *p = &a;\np->x = 10;                           /* same as (*p).x = 10 */\nb = a;                               /* assignment copies every member */\n/* a == b is a compile error: compare members yourself */",
+              "lang": "c"
+            },
+            {
+              "p": "Struct assignment and pass-by-value copy every member, but a pointer member is copied as an address (a **shallow copy**), so both structs then point to the same data. A struct cannot contain itself, only a pointer to its own type: `struct Node { int data; struct Node *next; };`."
+            },
+            {
+              "h": "Alignment rules"
+            },
+            {
+              "p": "CPUs read memory fastest when an object starts at an address that is a multiple of its alignment. On x86-64 Linux each basic type is aligned to its own size: `char` 1, `short` 2, `int` and `float` 4, `long`, `double` and pointers 8. The compiler therefore inserts **padding**:"
+            },
+            {
+              "list": [
+                "Each member starts at an offset that is a multiple of its alignment.",
+                "The struct's alignment is the largest alignment among its members.",
+                "The total size is rounded up to a multiple of the struct's alignment (tail padding), so that arrays of the struct keep every element aligned.",
+                "Members are never reordered by the compiler; the order you write is the order in memory."
+              ]
+            },
+            {
+              "h": "Worked examples"
+            },
+            {
+              "code": "struct A { char c; int i; char d; };\n  c at 0, padding 1-3, i at 4-7, d at 8, tail padding 9-11   -> sizeof = 12\n\nstruct B { int i; char c; char d; };\n  i at 0-3, c at 4, d at 5, tail padding 6-7                 -> sizeof = 8\n\nstruct C { char c; double d; int i; };\n  c at 0, padding 1-7, d at 8-15, i at 16-19, tail 20-23     -> sizeof = 24\n\nstruct D { double d; int i; char c; };\n  d at 0-7, i at 8-11, c at 12, tail padding 13-15           -> sizeof = 16\n\nstruct E { char a; short s; char b; int i; };\n  a at 0, pad 1, s at 2-3, b at 4, pad 5-7, i at 8-11        -> sizeof = 12",
+              "lang": "text"
+            },
+            {
+              "p": "A and B hold the same members, yet A wastes 6 bytes. **Ordering members from largest to smallest alignment** minimises padding. `offsetof(struct A, i)` from `<stddef.h>` gives a member's offset (4 here)."
+            },
+            {
+              "h": "Packing"
+            },
+            {
+              "p": "`__attribute__((packed))` (gcc) or `#pragma pack(1)` removes padding, making `struct A` 6 bytes. It is used for network headers and binary file formats that must match an exact byte layout, but unaligned accesses are slower and can fault on some architectures, and taking the address of a packed member is risky."
+            },
+            {
+              "h": "Unions"
+            },
+            {
+              "p": "All members of a union start at offset 0 and **share** the same memory, so only one is meaningful at a time. The size is the size of the largest member, rounded up to the union's alignment."
+            },
+            {
+              "code": "#include <stdio.h>\n\nunion Value { int i; float f; char bytes[5]; };   /* largest 5, alignment 4 -> sizeof 8 */\n\nint main(void) {\n    union { unsigned int n; unsigned char c[4]; } u;\n    u.n = 0x01020304;\n    printf(\"%x\\n\", u.c[0]);       /* 4: x86-64 is little-endian */\n    printf(\"%zu\\n\", sizeof(union Value));   /* 8 */\n    return 0;\n}",
+              "lang": "c"
+            },
+            {
+              "table": {
+                "head": [
+                  "",
+                  "struct",
+                  "union"
+                ],
+                "rows": [
+                  [
+                    "Memory",
+                    "each member has its own storage",
+                    "all members overlap at offset 0"
+                  ],
+                  [
+                    "sizeof",
+                    "sum of members + padding",
+                    "largest member, rounded up to alignment"
+                  ],
+                  [
+                    "Valid members at once",
+                    "all",
+                    "one (the last one written)"
+                  ],
+                  [
+                    "Typical use",
+                    "grouping related data",
+                    "saving memory, variant types, inspecting bytes"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Reading a different member from the one last written reinterprets the bytes (type punning); C permits this, C++ does not. A common pattern is the **tagged union**: a struct holding an enum tag plus a union, where the tag records which member is valid."
+            }
+          ],
+          "keyPoints": [
+            "Members are aligned to their size on x86-64; padding fills the gaps.",
+            "sizeof(struct) is rounded up to a multiple of its largest member alignment.",
+            "Order members from largest to smallest to minimise padding.",
+            "A union's members share memory; its size is the largest member rounded up to alignment.",
+            "Struct assignment is a shallow copy; structs cannot be compared with ==."
+          ],
+          "interviewQs": [
+            {
+              "q": "What is structure padding and why does it exist?",
+              "a": "Padding is unused bytes the compiler inserts between or after struct members so that each member starts at an address that is a multiple of its alignment. Aligned accesses are faster and on some CPUs mandatory. Tail padding keeps every element of an array of structs aligned."
+            },
+            {
+              "q": "How can you reduce the size of a struct?",
+              "a": "Reorder members from the largest alignment to the smallest so that small members fill what would have been padding. If an exact layout is required, packing with __attribute__((packed)) removes padding entirely at the cost of slower, possibly unsafe unaligned access."
+            },
+            {
+              "q": "What is the difference between a structure and a union?",
+              "a": "In a struct every member has its own storage, so the size is at least the sum of the members. In a union all members share the same memory starting at offset 0, so the size is that of the largest member rounded up for alignment, and only one member holds a meaningful value at a time."
+            }
+          ]
+        },
+        {
+          "id": "enums-and-typedef",
+          "title": "Enums and typedef",
+          "summary": "Enumeration constants and their values, typedef for structs and function pointers, and typedef vs #define.",
+          "body": [
+            {
+              "h": "Enums"
+            },
+            {
+              "p": "An `enum` defines named integer constants. The first enumerator is 0 unless given a value, and each following one is the previous value plus 1. Values may repeat and may be negative."
+            },
+            {
+              "code": "enum Color { RED, GREEN = 5, BLUE, YELLOW = 2, BLACK };\n/* RED = 0, GREEN = 5, BLUE = 6, YELLOW = 2, BLACK = 3 */\n\nenum Color c = BLUE;\nprintf(\"%d\\n\", c);          /* 6 */\nc = 42;                     /* legal in C: no type checking */",
+              "lang": "c"
+            },
+            {
+              "list": [
+                "Enumerators have type `int`, and an enum variable is just an integer type underneath (`sizeof` is typically 4 with gcc).",
+                "C does not stop you assigning any integer to an enum variable, unlike C++ `enum class`.",
+                "Enumerator names share the ordinary identifier namespace, so two enums in the same scope cannot both define `RED`. Prefix names, e.g. `COLOR_RED`.",
+                "`switch` over an enum with `-Wall` warns when a case is missing (`-Wswitch`), a good reason to omit `default` there."
+              ]
+            },
+            {
+              "table": {
+                "head": [
+                  "",
+                  "`enum` constant",
+                  "`#define` constant"
+                ],
+                "rows": [
+                  [
+                    "Handled by",
+                    "compiler",
+                    "preprocessor (text replacement)"
+                  ],
+                  [
+                    "Type",
+                    "`int`",
+                    "whatever the text becomes"
+                  ],
+                  [
+                    "Scope",
+                    "follows block scope",
+                    "from definition to end of file or `#undef`"
+                  ],
+                  [
+                    "Auto-numbering",
+                    "yes",
+                    "no"
+                  ],
+                  [
+                    "Visible in debugger",
+                    "yes",
+                    "usually no"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "typedef"
+            },
+            {
+              "p": "`typedef` creates an **alias** for an existing type; it does not create a new type. It is mostly used to shorten struct types and to tame function pointer syntax."
+            },
+            {
+              "code": "typedef unsigned long ulong;\ntypedef int Vec3[3];                 /* Vec3 v; is int v[3]; */\n\ntypedef struct Node {\n    int data;\n    struct Node *next;               /* alias not defined yet: use the tag here */\n} Node;\n\nNode *head = NULL;                   /* instead of struct Node *head */\n\ntypedef int (*Comparator)(const void *, const void *);\nComparator cmp = cmp_asc;            /* much easier than the raw syntax */\n\ntypedef void (*Handler)(int);\nHandler signal(int sig, Handler h);  /* readable version of the signal prototype */",
+              "lang": "c"
+            },
+            {
+              "h": "typedef vs #define"
+            },
+            {
+              "p": "A macro is pure text substitution, so it breaks with pointer types; `typedef` is understood by the compiler."
+            },
+            {
+              "code": "#define INT_PTR int *\ntypedef int *IntPtr;\n\nINT_PTR a, b;     /* expands to: int *a, b;  -> b is a plain int! */\nIntPtr  c, d;     /* c and d are both int * */",
+              "lang": "c"
+            },
+            {
+              "h": "Opaque types"
+            },
+            {
+              "p": "A header can declare `typedef struct Stack Stack;` without the struct body. Users can only hold `Stack *` pointers and must call your functions (`stack_push`, `stack_free`), which hides the implementation. This is C's version of encapsulation, and the same idea behind `FILE`, which you only ever use through a `FILE *`."
+            },
+            {
+              "code": "/* stack.h */\ntypedef struct Stack Stack;          /* incomplete type */\nStack *stack_new(void);\nvoid stack_push(Stack *s, int v);\nvoid stack_free(Stack *s);\n\n/* stack.c */\nstruct Stack { int *items; int top, cap; };   /* only this file knows the layout */",
+              "lang": "c"
+            }
+          ],
+          "keyPoints": [
+            "Enumerators start at 0 and increase by 1 from the previous value unless set explicitly.",
+            "C enums are plain ints: no type safety.",
+            "typedef creates an alias, not a new type; it simplifies struct and function pointer types.",
+            "`#define PTR int *` then `PTR a, b;` makes b an int; a typedef makes both pointers.",
+            "Opaque typedefs (incomplete struct types) hide implementation details."
+          ],
+          "interviewQs": [
+            {
+              "q": "What is the difference between typedef and #define?",
+              "a": "typedef is handled by the compiler and creates a true type alias that obeys scope rules. #define is a preprocessor text substitution with no type awareness. The difference shows with pointers: with a #define alias for int *, declaring two variables on one line makes only the first a pointer, while a typedef makes both pointers."
+            },
+            {
+              "q": "What values do enum constants get?",
+              "a": "The first enumerator is 0 by default and each subsequent one is one more than the previous enumerator, unless a value is given explicitly. After an explicit value, counting continues from it, so in enum { A, B = 5, C } C is 6."
+            },
+            {
+              "q": "Why use enums instead of #define constants?",
+              "a": "Enums are understood by the compiler, follow scope rules, number themselves automatically, appear in the debugger, and let the compiler warn about unhandled cases in a switch. Macros are invisible after preprocessing and have no type."
+            }
+          ]
+        },
+        {
+          "id": "bit-manipulation",
+          "title": "Bit Manipulation",
+          "summary": "Bitwise operators, masks for setting, clearing and toggling bits, classic tricks and shift pitfalls.",
+          "body": [
+            {
+              "h": "Operators"
+            },
+            {
+              "table": {
+                "head": [
+                  "Operator",
+                  "Name",
+                  "Example (8-bit view)",
+                  "Result"
+                ],
+                "rows": [
+                  [
+                    "`&`",
+                    "AND",
+                    "`1100 & 1010`",
+                    "`1000`"
+                  ],
+                  [
+                    "`|`",
+                    "OR",
+                    "`1100 | 1010`",
+                    "`1110`"
+                  ],
+                  [
+                    "`^`",
+                    "XOR",
+                    "`1100 ^ 1010`",
+                    "`0110`"
+                  ],
+                  [
+                    "`~`",
+                    "NOT",
+                    "`~00001100`",
+                    "`11110011`"
+                  ],
+                  [
+                    "`<<`",
+                    "left shift",
+                    "`0011 << 2`",
+                    "`1100` (multiply by 4)"
+                  ],
+                  [
+                    "`>>`",
+                    "right shift",
+                    "`1100 >> 2`",
+                    "`0011` (divide by 4, unsigned)"
+                  ]
+                ]
+              }
+            },
+            {
+              "h": "Masks: set, clear, toggle, check"
+            },
+            {
+              "p": "Use **unsigned** types for bit work and build masks with `1u << k`."
+            },
+            {
+              "code": "unsigned int x = 10;               /* 1010 */\n\nx | (1u << 0)      /* set bit 0:    1011 = 11 */\nx & ~(1u << 1)     /* clear bit 1:  1000 = 8  */\nx ^ (1u << 3)      /* toggle bit 3: 0010 = 2  */\n(x >> 3) & 1u      /* check bit 3:  1         */\nx & 0xFu           /* keep the low 4 bits */",
+              "lang": "c"
+            },
+            {
+              "h": "Classic tricks"
+            },
+            {
+              "table": {
+                "head": [
+                  "Expression",
+                  "Does",
+                  "Example with x = 12 (1100)"
+                ],
+                "rows": [
+                  [
+                    "`x & 1`",
+                    "odd check",
+                    "0, so even"
+                  ],
+                  [
+                    "`x & (x - 1)`",
+                    "clears the lowest set bit",
+                    "`1000` = 8"
+                  ],
+                  [
+                    "`x && !(x & (x - 1))`",
+                    "power of two check",
+                    "false (12 is not)"
+                  ],
+                  [
+                    "`x & -x`",
+                    "isolates the lowest set bit (use unsigned)",
+                    "`0100` = 4"
+                  ],
+                  [
+                    "`x ^ y` twice",
+                    "XOR swap, find the unique element",
+                    "`a ^ a = 0`, `a ^ 0 = a`"
+                  ]
+                ]
+              }
+            },
+            {
+              "code": "#include <stdio.h>\n\nint count_bits(unsigned int x) {     /* Brian Kernighan's method */\n    int count = 0;\n    while (x) {\n        x &= x - 1;                  /* drop the lowest set bit */\n        count++;\n    }\n    return count;                    /* loops once per set bit */\n}\n\nint find_unique(const int *a, int n) {   /* every other value appears twice */\n    int r = 0;\n    for (int i = 0; i < n; i++) r ^= a[i];\n    return r;\n}\n\nint main(void) {\n    int a[] = {4, 7, 2, 7, 4};\n    printf(\"%d %d\\n\", count_bits(13), find_unique(a, 5));   /* 3 2 */\n    return 0;\n}",
+              "lang": "c"
+            },
+            {
+              "p": "gcc also offers `__builtin_popcount(x)`, `__builtin_ctz(x)` (count trailing zeros) and `__builtin_clz(x)` (leading zeros; undefined for 0), which compile to single instructions on modern CPUs."
+            },
+            {
+              "h": "Pitfalls"
+            },
+            {
+              "list": [
+                "Shifting by a negative amount or by at least the width of the type is **undefined**: `x << 32` for a 32-bit `unsigned int` is UB, not 0.",
+                "`1 << 31` with plain `int` shifts into the sign bit, which is undefined in C. Write `1u << 31`. For 64-bit masks use `1ULL << k`.",
+                "Right-shifting a negative signed value is implementation-defined; gcc does an arithmetic shift (copies the sign bit), so `-8 >> 1` is -4.",
+                "Precedence: `x & 1 == 0` means `x & (1 == 0)`. Write `(x & 1) == 0`.",
+                "`~` on a small unsigned type promotes first: for `unsigned char c = 0`, `~c` is the int -1, not 255."
+              ]
+            },
+            {
+              "h": "Bit-fields"
+            },
+            {
+              "p": "Struct members can be given a width in bits, e.g. `struct Flags { unsigned int ready : 1; unsigned int mode : 3; };`. They save space for flags and hardware registers, but you cannot take their address, and their layout in memory is implementation-defined, so avoid them for portable binary formats."
+            }
+          ],
+          "keyPoints": [
+            "Set: `x | (1u << k)`. Clear: `x & ~(1u << k)`. Toggle: `x ^ (1u << k)`. Check: `(x >> k) & 1`.",
+            "`x & (x - 1)` clears the lowest set bit; power of two if x != 0 and the result is 0.",
+            "XOR of all elements finds the one value that appears an odd number of times.",
+            "Shifting by >= width, by a negative amount, or into the sign bit of a signed int is UB.",
+            "Use unsigned types and `1u` / `1ULL` constants for bit manipulation."
+          ],
+          "interviewQs": [
+            {
+              "q": "How do you check whether a number is a power of two?",
+              "a": "For an unsigned x, test `x != 0 && (x & (x - 1)) == 0`. A power of two has exactly one set bit, and subtracting 1 flips that bit and sets all lower bits, so the AND is zero. Zero must be excluded explicitly."
+            },
+            {
+              "q": "How do you count the set bits in an integer?",
+              "a": "Repeatedly apply x &= x - 1, which clears the lowest set bit, and count iterations until x is zero; this runs once per set bit. Alternatives are a lookup table per byte or the gcc builtin __builtin_popcount, which maps to a single instruction on modern CPUs."
+            },
+            {
+              "q": "Is 1 << 31 safe in C?",
+              "a": "Not with a 32-bit signed int: shifting a 1 into the sign bit is undefined behaviour in C. Use an unsigned constant, 1u << 31, or 1ULL << k for 64-bit masks. Shifting by 32 or more on a 32-bit type is undefined for unsigned values too."
+            }
+          ]
+        },
+        {
+          "id": "preprocessor-and-macros",
+          "title": "Preprocessor and Macros",
+          "summary": "Directives, function-like macro pitfalls, include guards and macros vs inline functions.",
+          "body": [
+            {
+              "h": "Directives"
+            },
+            {
+              "table": {
+                "head": [
+                  "Directive",
+                  "Purpose"
+                ],
+                "rows": [
+                  [
+                    "`#include <file>` / `#include \"file\"`",
+                    "paste a header; `<>` searches system paths, `\"\"` searches the directory of the including file first"
+                  ],
+                  [
+                    "`#define` / `#undef`",
+                    "define or remove a macro"
+                  ],
+                  [
+                    "`#if`, `#ifdef`, `#ifndef`, `#elif`, `#else`, `#endif`",
+                    "conditional compilation"
+                  ],
+                  [
+                    "`#error \"msg\"`",
+                    "stop compilation with a message"
+                  ],
+                  [
+                    "`#pragma`",
+                    "compiler-specific instructions, e.g. `#pragma once`, `#pragma pack`"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Predefined macros: `__FILE__`, `__LINE__`, `__DATE__`, `__TIME__`, `__STDC_VERSION__`. `__func__` (current function name) is a predefined identifier rather than a macro."
+            },
+            {
+              "h": "Macro pitfalls"
+            },
+            {
+              "p": "Macros are text substitution before compilation. Every classic macro bug comes from forgetting that."
+            },
+            {
+              "code": "#define SQUARE(x) x * x\nSQUARE(1 + 2)            /* 1 + 2 * 1 + 2 = 5, not 9 */\n\n#define SQUARE2(x) ((x) * (x))\nSQUARE2(1 + 2)           /* ((1 + 2) * (1 + 2)) = 9 */\n\n#define DOUBLE(x) (x) + (x)\n10 * DOUBLE(3)           /* 10 * (3) + (3) = 33, not 60: wrap the whole body too */\n\nint i = 3;\nSQUARE2(i++)             /* ((i++) * (i++)): undefined behaviour */\n\n#define MAX(a, b) ((a) > (b) ? (a) : (b))\nMAX(x, y++)              /* y may be incremented twice */",
+              "lang": "c"
+            },
+            {
+              "list": [
+                "Parenthesise **every parameter** and the **whole body**.",
+                "Avoid arguments with side effects: a parameter used twice is evaluated twice.",
+                "No type checking, and errors point at the expanded code, which is confusing.",
+                "Wrap multi-statement macros in `do { ... } while (0)` so they behave like a single statement after `if` without braces and still require a semicolon."
+              ]
+            },
+            {
+              "code": "#define SWAP(a, b) do { int t_ = (a); (a) = (b); (b) = t_; } while (0)\n\nif (x > y)\n    SWAP(x, y);      /* expands safely to one statement */\nelse\n    puts(\"ordered\");",
+              "lang": "c"
+            },
+            {
+              "h": "Stringizing and token pasting"
+            },
+            {
+              "code": "#define STR(x) #x                 /* STR(hello) -> \"hello\" */\n#define CONCAT(a, b) a##b         /* CONCAT(var, 1) -> var1 */\n#define LOG(msg) printf(\"%s:%d: %s\\n\", __FILE__, __LINE__, msg)",
+              "lang": "c"
+            },
+            {
+              "h": "Include guards"
+            },
+            {
+              "p": "Including the same header twice in one translation unit would redefine its types. Guards make the second inclusion expand to nothing. `#pragma once` does the same, is supported by gcc, clang and MSVC, but is not part of the standard."
+            },
+            {
+              "code": "/* point.h */\n#ifndef POINT_H\n#define POINT_H\n\ntypedef struct { int x, y; } Point;\nint distance2(Point a, Point b);\n\n#endif /* POINT_H */",
+              "lang": "c"
+            },
+            {
+              "h": "Macros vs inline functions"
+            },
+            {
+              "table": {
+                "head": [
+                  "",
+                  "Function-like macro",
+                  "`static inline` function"
+                ],
+                "rows": [
+                  [
+                    "Processed by",
+                    "preprocessor",
+                    "compiler"
+                  ],
+                  [
+                    "Type checking",
+                    "none",
+                    "full"
+                  ],
+                  [
+                    "Arguments evaluated",
+                    "once per use in the body (may be several)",
+                    "exactly once"
+                  ],
+                  [
+                    "Debugging",
+                    "hard: no symbol, expanded text",
+                    "normal"
+                  ],
+                  [
+                    "Generic over types",
+                    "yes",
+                    "no (one signature; `_Generic` can help)"
+                  ],
+                  [
+                    "Can use `#`, `##`, `__LINE__` of caller",
+                    "yes",
+                    "no"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Prefer `static inline` functions for small computations and `enum` or `const` for constants; keep macros for include guards, conditional compilation (`#ifdef DEBUG`, set with `gcc -DDEBUG`), and tricks that need stringizing or the caller's `__LINE__`."
+            }
+          ],
+          "keyPoints": [
+            "Macros are text substitution: parenthesise every parameter and the whole body.",
+            "`#define SQUARE(x) x*x` gives 5 for SQUARE(1+2).",
+            "Arguments with side effects may be evaluated more than once.",
+            "Use `do { } while (0)` for multi-statement macros and include guards for headers.",
+            "Prefer static inline functions: type-checked and arguments evaluated once."
+          ],
+          "interviewQs": [
+            {
+              "q": "What are the disadvantages of macros?",
+              "a": "They are blind text substitution, so missing parentheses change operator precedence, arguments with side effects may be evaluated several times, there is no type checking, and errors and debugging refer to expanded code. Inline functions avoid all of these."
+            },
+            {
+              "q": "What are include guards?",
+              "a": "They are #ifndef/#define/#endif wrappers around a header's contents using a unique macro name. The first inclusion defines the macro and the body; later inclusions in the same translation unit see the macro already defined and skip the body, preventing redefinition errors."
+            },
+            {
+              "q": "Why wrap a macro body in do { ... } while (0)?",
+              "a": "It turns several statements into one statement that still needs a trailing semicolon. Without it, using the macro after an if without braces would only guard the first statement, and a plain braced block followed by a semicolon breaks an if-else."
+            }
+          ]
+        },
+        {
+          "id": "file-io",
+          "title": "File I/O",
+          "summary": "fopen modes, text and binary reading and writing, and robust error handling.",
+          "body": [
+            {
+              "h": "Opening and closing"
+            },
+            {
+              "p": "`FILE *fopen(const char *path, const char *mode)` returns a stream pointer, or NULL on failure (file missing, no permission) with `errno` set. Always check it, and `fclose` every opened file: closing flushes buffered output, and a process can only have a limited number of open files."
+            },
+            {
+              "table": {
+                "head": [
+                  "Mode",
+                  "Read",
+                  "Write",
+                  "File must exist?",
+                  "Existing contents"
+                ],
+                "rows": [
+                  [
+                    "`\"r\"`",
+                    "yes",
+                    "no",
+                    "yes (else NULL)",
+                    "kept"
+                  ],
+                  [
+                    "`\"w\"`",
+                    "no",
+                    "yes",
+                    "no, created",
+                    "**truncated to zero**"
+                  ],
+                  [
+                    "`\"a\"`",
+                    "no",
+                    "yes, always at end",
+                    "no, created",
+                    "kept"
+                  ],
+                  [
+                    "`\"r+\"`",
+                    "yes",
+                    "yes",
+                    "yes",
+                    "kept"
+                  ],
+                  [
+                    "`\"w+\"`",
+                    "yes",
+                    "yes",
+                    "no, created",
+                    "truncated"
+                  ],
+                  [
+                    "`\"a+\"`",
+                    "yes",
+                    "yes, always at end",
+                    "no, created",
+                    "kept"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Adding `b` (`\"rb\"`, `\"wb\"`) selects binary mode. On Linux text and binary modes are identical; on Windows text mode translates `\\r\\n` line endings, which corrupts binary data. C11 added `\"wx\"`, which fails if the file already exists."
+            },
+            {
+              "h": "Text I/O"
+            },
+            {
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    FILE *out = fopen(\"scores.txt\", \"w\");\n    if (out == NULL) { perror(\"scores.txt\"); return EXIT_FAILURE; }\n    fprintf(out, \"%s %d\\n\", \"asha\", 91);\n    fprintf(out, \"%s %d\\n\", \"ravi\", 78);\n    fclose(out);\n\n    FILE *in = fopen(\"scores.txt\", \"r\");\n    if (!in) { perror(\"scores.txt\"); return EXIT_FAILURE; }\n    char name[32];\n    int score;\n    while (fscanf(in, \"%31s %d\", name, &score) == 2)   /* loop on the read's result */\n        printf(\"%s scored %d\\n\", name, score);\n    fclose(in);\n    return 0;\n}",
+              "lang": "c"
+            },
+            {
+              "list": [
+                "`fgets(buf, n, fp)` reads a line (keeping the newline) and returns NULL at end of file or on error.",
+                "`fgetc` returns an `int`, not a `char`, so that `EOF` (-1) is distinct from every byte value. Storing it in a `char` breaks the EOF check.",
+                "`fscanf` returns the number of items converted, or `EOF`; compare against the expected count.",
+                "`perror(\"msg\")` prints `msg: ` followed by the error text for the current `errno`, e.g. `No such file or directory`."
+              ]
+            },
+            {
+              "h": "The feof trap"
+            },
+            {
+              "code": "/* WRONG: feof is only true AFTER a read has failed, so the last line is processed twice */\nwhile (!feof(fp)) {\n    fgets(line, sizeof line, fp);\n    printf(\"%s\", line);\n}\n\n/* RIGHT: test the read itself */\nwhile (fgets(line, sizeof line, fp) != NULL)\n    printf(\"%s\", line);",
+              "lang": "c"
+            },
+            {
+              "h": "Binary I/O"
+            },
+            {
+              "p": "`fwrite(ptr, size, count, fp)` and `fread(ptr, size, count, fp)` copy raw bytes and return the number of **items** (not bytes) transferred; fewer than `count` signals end of file or an error, which `feof` and `ferror` distinguish afterwards."
+            },
+            {
+              "code": "struct Record { int id; double balance; };\nstruct Record recs[3] = {{1, 10.5}, {2, 20.0}, {3, 7.25}};\n\nFILE *f = fopen(\"data.bin\", \"wb\");\nif (f && fwrite(recs, sizeof recs[0], 3, f) != 3) perror(\"fwrite\");\nif (f) fclose(f);\n\nstruct Record r;\nf = fopen(\"data.bin\", \"rb\");\nif (f) {\n    fseek(f, 2 * (long)sizeof r, SEEK_SET);         /* jump to the third record */\n    if (fread(&r, sizeof r, 1, f) == 1) printf(\"%d %.2f\\n\", r.id, r.balance);   /* 3 7.25 */\n    fclose(f);\n}",
+              "lang": "c"
+            },
+            {
+              "p": "Binary files written this way include struct padding and depend on the machine's endianness and type sizes, so they are not portable between architectures. `ftell` returns the current position, `fseek(f, 0, SEEK_END)` followed by `ftell` gives the file size, and `rewind` goes back to the start."
+            },
+            {
+              "h": "Buffering"
+            },
+            {
+              "p": "`stdout` is line-buffered when connected to a terminal and fully buffered when redirected to a file or pipe; `stderr` is unbuffered. That explains why output can appear out of order, or be lost if the program crashes before flushing. `fflush(stdout)` forces it out."
+            }
+          ],
+          "keyPoints": [
+            "fopen returns NULL on failure: check it and report with perror.",
+            "\"w\" truncates an existing file; \"a\" appends; \"r+\" needs the file to exist.",
+            "Loop on the return value of fgets/fscanf/fread, not on feof.",
+            "fgetc returns int so EOF can be told apart from byte 255.",
+            "fread/fwrite return item counts; binary dumps of structs are not portable."
+          ],
+          "interviewQs": [
+            {
+              "q": "What is the difference between \"w\" and \"a\" modes?",
+              "a": "\"w\" creates the file if needed and truncates an existing file to zero length, so old contents are lost. \"a\" also creates it if needed but keeps the contents and forces every write to go to the end of the file."
+            },
+            {
+              "q": "Why is while (!feof(fp)) wrong?",
+              "a": "feof only becomes true after a read operation has already tried to read past the end. The loop therefore runs one extra time, processing stale data from the failed read. The correct pattern is to loop on the return value of the read function itself."
+            },
+            {
+              "q": "What is the difference between text and binary mode?",
+              "a": "In binary mode bytes are read and written unchanged. In text mode the library may translate line endings, such as \\r\\n to \\n on Windows. On Linux there is no difference, but binary data should always be opened with b for portability."
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "q": "On 64-bit Linux with gcc, what does `sizeof(struct S)` evaluate to?\nstruct S { char c; int i; char d; };",
+          "options": [
+            "6",
+            "12",
+            "8",
+            "16"
+          ],
+          "answer": 1,
+          "explain": "c at 0, padding 1-3, i at 4-7, d at 8, then tail padding to a multiple of 4: 12 bytes."
+        },
+        {
+          "q": "On 64-bit Linux with gcc, what does `sizeof(struct T)` evaluate to?\nstruct T { char c; double d; int i; };",
+          "options": [
+            "13",
+            "16",
+            "24",
+            "32"
+          ],
+          "answer": 2,
+          "explain": "c at 0, padding 1-7, d at 8-15, i at 16-19, then tail padding to a multiple of 8 (the alignment of double): 24 bytes."
+        },
+        {
+          "q": "On 64-bit Linux with gcc, what does `sizeof(union U)` evaluate to?\nunion U { int i; char c[5]; };",
+          "options": [
+            "8",
+            "5",
+            "9",
+            "4"
+          ],
+          "answer": 0,
+          "explain": "The largest member is 5 bytes, but the union must be aligned like an int (4), so 5 is rounded up to 8."
+        },
+        {
+          "q": "What value does BLUE have?\nenum Color { RED, GREEN = 5, BLUE, WHITE = 1 };",
+          "options": [
+            "2",
+            "1",
+            "5",
+            "6"
+          ],
+          "answer": 3,
+          "explain": "Each enumerator without an explicit value is the previous one plus 1. GREEN is 5, so BLUE is 6."
+        },
+        {
+          "q": "After this code, what are the types of `a` and `b`?\n#define PTR int *\nPTR a, b;",
+          "options": [
+            "a is int *, b is int",
+            "Both are int *",
+            "a is int, b is int *",
+            "Compile error"
+          ],
+          "answer": 0,
+          "explain": "The macro expands to `int * a, b;`, and the `*` binds only to `a`. A `typedef int *PTR;` would make both pointers."
+        },
+        {
+          "q": "What does this print?\n#define SQUARE(x) x * x\nprintf(\"%d\\n\", SQUARE(1 + 2));",
+          "options": [
+            "9",
+            "7",
+            "5",
+            "3"
+          ],
+          "answer": 2,
+          "explain": "Textual expansion gives `1 + 2 * 1 + 2` = 1 + 2 + 2 = 5. Writing `((x) * (x))` would give 9."
+        },
+        {
+          "q": "What does this print?\nunsigned int x = 13;\nprintf(\"%u\\n\", x & ~(1u << 2));",
+          "options": [
+            "13",
+            "9",
+            "17",
+            "12"
+          ],
+          "answer": 1,
+          "explain": "13 is 1101. `1u << 2` is 0100, its complement clears bit 2: 1101 & ...1011 = 1001 = 9."
+        },
+        {
+          "q": "For an unsigned integer x greater than 0, what does `(x & (x - 1)) == 0` test?",
+          "options": [
+            "x is odd",
+            "x is a power of two",
+            "x has its highest bit set",
+            "x is even"
+          ],
+          "answer": 1,
+          "explain": "`x & (x - 1)` clears the lowest set bit. The result is 0 only if x had exactly one set bit, i.e. x is a power of two."
+        },
+        {
+          "q": "You want to add lines to the end of an existing log file without losing its contents, creating it if it does not exist. Which fopen mode fits?",
+          "options": [
+            "\"w\"",
+            "\"r+\"",
+            "\"w+\"",
+            "\"a\""
+          ],
+          "answer": 3,
+          "explain": "\"a\" creates the file if needed, keeps existing contents and writes at the end. \"w\" and \"w+\" truncate the file; \"r+\" fails if the file does not exist."
+        },
+        {
+          "q": "On x86-64, what does this print?\nunion { unsigned int n; unsigned char c[4]; } u;\nu.n = 0x01020304;\nprintf(\"%x\\n\", u.c[0]);",
+          "options": [
+            "1",
+            "0",
+            "4",
+            "10203"
+          ],
+          "answer": 2,
+          "explain": "x86-64 is little-endian, so the least significant byte (0x04) is stored at the lowest address, which is c[0]."
+        }
+      ]
+    }
+  ]
+}
