@@ -10,9 +10,10 @@
         { "id": "os", "title": "Operating Systems" },
         { "id": "dbms", "title": "DBMS & SQL" },
         { "id": "cn", "title": "Computer Networks" },
+        { "id": "java", "title": "Java Programming" },
         { "id": "python", "title": "Python Programming" },
-        { "id": "c", "title": "C Programming", "soon": true },
-        { "id": "cpp", "title": "C++ Programming", "soon": true }
+        { "id": "cpp", "title": "C++ Programming" },
+        { "id": "c", "title": "C Programming" }
       ]
     }
   ]
