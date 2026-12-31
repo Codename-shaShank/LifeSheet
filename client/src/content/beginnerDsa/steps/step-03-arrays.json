@@ -1,0 +1,813 @@
+{
+  "step": "3",
+  "stepSlug": "arrays",
+  "title": "Arrays (Easy, Medium, Hard)",
+  "sections": [
+    {
+      "lec": "1",
+      "title": "Fundamentals",
+      "items": [
+        {
+          "slug": "linear-search",
+          "title": "Linear Search",
+          "type": "practice",
+          "question": "Given an integer array nums and an integer target, return the first index at which target occurs. Return -1 when target is not present in the array. Use zero-based indexing: the first element is at index 0.",
+          "examples": [
+            { "input": "nums = [10, 20, 30, 40, 50], target = 30", "output": "2", "explanation": "The target 30 is at index 2." },
+            { "input": "nums = [5, 8, 12, 16], target = 10", "output": "-1", "explanation": "The target 10 is not present, so the answer is -1." }
+          ],
+          "explanation": [
+            { "h": "Intuition" },
+            { "p": "Linear search, also called sequential search, checks items one after another to find a target. Since the array may be unsorted, seeing a smaller or bigger number at one spot gives no clue about what sits ahead — any unchecked spot could still hold the target. Scanning left to right also finds the **first** occurrence automatically, because every earlier index has already been ruled out when the match appears." },
+            { "h": "Algorithm" },
+            { "list": ["Traverse `nums` from left to right.", "If `nums[index] == target`, return `index` immediately.", "If the loop ends without a match, return `-1`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(1) best case (target at index 0), O(N) average and worst case. **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/linear-search-algorithm",
+          "links": [
+            { "platform": "gfg", "url": "https://www.geeksforgeeks.org/problems/who-will-win-1587115621/1", "difficulty": "Basic" }
+          ]
+        },
+        {
+          "slug": "largest-element",
+          "title": "Largest Element in Array",
+          "type": "practice",
+          "question": "Given a non-empty integer array nums, return its largest element.",
+          "examples": [
+            { "input": "nums = [2, 5, 1, 9, 3]", "output": "9", "explanation": "Among all elements, 9 is the greatest value." },
+            { "input": "nums = [-4, -1, -9, -2]", "output": "-1", "explanation": "Among all negative numbers, -1 is the greatest value." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Sort a Copy" },
+            { "p": "Sorting a copy from smallest to largest pushes the biggest value to the last index. Using a copy keeps the original order untouched. **Time:** O(N log N). **Space:** O(N) for the copy." },
+            { "h": "Optimal: One Pass" },
+            { "p": "Only the highest number seen so far needs to be remembered. Any smaller number previously seen loses its claim the moment a bigger one appears." },
+            { "h": "Algorithm" },
+            { "list": ["Initialize `maxElement = nums[0]` so that negative-only arrays still work.", "Loop from index 1 to end; whenever `nums[i] > maxElement`, update `maxElement`.", "Return `maxElement`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N) — one pass. **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/find-the-largest-element-in-an-array",
+          "links": [
+            { "platform": "gfg", "url": "https://www.geeksforgeeks.org/problems/largest-element-in-array4009/0", "difficulty": "Basic" }
+          ]
+        },
+        {
+          "slug": "second-largest-element",
+          "title": "Second Largest Element in Array",
+          "type": "practice",
+          "question": "Given an integer array nums, return the second largest distinct element in the array. The answer must be strictly smaller than the largest element. Return -1 if fewer than two distinct values exist.",
+          "examples": [
+            { "input": "nums = [12, 35, 1, 10, 34, 1]", "output": "34", "explanation": "The largest is 35 and the second-largest distinct value is 34." },
+            { "input": "nums = [10, 10, 10]", "output": "-1", "explanation": "All elements are equal, so no second-largest distinct value exists." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Sort and Scan from the Right" },
+            { "p": "Sort a copy, then walk from `n - 2` toward 0 and return the first value strictly smaller than the last element (duplicates of the max are skipped). **Time:** O(N log N). **Space:** O(N)." },
+            { "h": "Better: Two Passes" },
+            { "p": "First pass finds `largest`. Second pass keeps the greatest value **strictly smaller** than `largest`. A boolean flag records whether any such value was found. **Time:** O(N). **Space:** O(1)." },
+            { "h": "Optimal: Single Pass Tracking Two Values" },
+            { "p": "Keep `largest` and `secondLargest` together. When a new value beats `largest`, the old `largest` slides down into `secondLargest`; otherwise, if the value is strictly less than `largest`, update `secondLargest` when appropriate. Values equal to `largest` are ignored to preserve distinctness." },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/second-largest-element",
+          "links": [
+            { "platform": "gfg", "url": "https://www.geeksforgeeks.org/problems/second-largest3735/1", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "maximum-consecutive-ones",
+          "title": "Maximum Consecutive Ones",
+          "type": "practice",
+          "question": "Given a binary array nums which only consists of 0s and 1s, return the maximum number of consecutive 1s present in the array. A consecutive group must contain only 1s without any 0 between them. Return 0 when the array is empty or contains no 1.",
+          "examples": [
+            { "input": "nums = [1, 1, 0, 1, 1, 1]", "output": "3", "explanation": "The first two 1s form a group of length 2 and the last three 1s form a group of length 3." },
+            { "input": "nums = [0, 0, 0]", "output": "0", "explanation": "No 1 is present." }
+          ],
+          "explanation": [
+            { "h": "Intuition" },
+            { "p": "Every 0 acts like a wall that splits the array into independent groups of consecutive 1s. A group never crosses a 0, so each group can be measured in full during one pass." },
+            { "h": "Algorithm" },
+            { "list": ["Keep `currentLength` (current streak) and `maxLength` (best streak).", "For each value: if it is 1, increment `currentLength` and update `maxLength = max(maxLength, currentLength)`.", "If it is 0, reset `currentLength = 0`.", "Return `maxLength`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N) — one pass. **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/maximum-consecutive-ones-in-a-binary-array",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/max-consecutive-ones/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "left-rotate-array-by-one",
+          "title": "Left Rotate an Array by One Position",
+          "type": "practice",
+          "question": "Given an integer array nums, modify the array by rotating it one position to the left. An empty array or an array containing only one element remains unchanged.",
+          "examples": [
+            { "input": "nums = [1, 2, 3, 4, 5]", "output": "[2, 3, 4, 5, 1]", "explanation": "1 moves from the first position to the last. Every other element shifts one position left." },
+            { "input": "nums = [-1, 0, 3, 6]", "output": "[0, 3, 6, -1]", "explanation": "-1 moves to the last position; the others shift left." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Temporary Array" },
+            { "p": "Fill a separate array with `nums[1..n-1]` followed by `nums[0]`, then copy back. **Time:** O(N). **Space:** O(N)." },
+            { "h": "Optimal: In-Place Shift" },
+            { "p": "Save `nums[0]` in a variable, shift every other element one position left (left to right, so no value is overwritten before it is moved), then write the saved value into the last slot." },
+            { "h": "Algorithm" },
+            { "list": ["If `n <= 1`, return.", "`first = nums[0]`.", "For `i` from 1 to `n - 1`: `nums[i - 1] = nums[i]`.", "`nums[n - 1] = first`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/left-rotate-array-by-one",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/rotate-array/", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "left-rotate-array-by-k-places",
+          "title": "Left Rotate Array by K Places",
+          "type": "practice",
+          "question": "Given an integer array nums and a non-negative integer k, rotate the array to the left by k positions. Update the given array with the rotated arrangement. In one left rotation, the first element moves to the end, while every other element moves one position toward the beginning.",
+          "examples": [
+            { "input": "nums = [1, 2, 3, 4, 5], k = 2", "output": "[3, 4, 5, 1, 2]", "explanation": "1 and 2 move to the end; the remaining elements shift left." },
+            { "input": "nums = [4, 9, 2, 7, 5], k = 7", "output": "[2, 7, 5, 4, 9]", "explanation": "7 rotations is the same as 7 mod 5 = 2 rotations." }
+          ],
+          "explanation": [
+            { "h": "Preprocessing" },
+            { "p": "Full rounds of `n` rotations bring the array back to itself, so start by setting `k = k % n`. If `k = 0`, nothing to do." },
+            { "h": "Brute Force: Rotate by One, K Times" },
+            { "p": "Repeat the one-place rotation `k` times. **Time:** O(N × K). **Space:** O(1)." },
+            { "h": "Better: Temporary Array" },
+            { "p": "Store the first `k` elements in `temp`, shift the remaining `n - k` elements left by `k` positions, then place `temp` into the last `k` positions. **Time:** O(N). **Space:** O(K)." },
+            { "h": "Optimal: Reversal Algorithm" },
+            { "list": ["Reverse `nums[0..k-1]`.", "Reverse `nums[k..n-1]`.", "Reverse the entire `nums[0..n-1]`."] },
+            { "p": "Reversing each block first, then the whole array, swaps the two blocks while restoring the order inside each. **Time:** O(N). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/left-rotate-array-by-k-places",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/rotate-array/", "difficulty": "Medium" }
+          ]
+        }
+      ]
+    },
+    {
+      "lec": "2",
+      "title": "Logic Building",
+      "items": [
+        {
+          "slug": "move-zeros-to-end",
+          "title": "Move Zeros to End",
+          "type": "practice",
+          "question": "Given an integer array nums, move every 0 to the end of the array. Relative order of all non-zero values must remain unchanged. The final array contains all non-zero values first in original order, followed by all zeros.",
+          "examples": [
+            { "input": "nums = [0, 1, 0, 3, 12]", "output": "[1, 3, 12, 0, 0]", "explanation": "Non-zero values 1, 3, and 12 keep their order; zeros move to the end." },
+            { "input": "nums = [4, 5, 0, 0, 6]", "output": "[4, 5, 6, 0, 0]", "explanation": "Non-zero values 4, 5, and 6 keep their order; zeros shift to the end." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Temporary Array" },
+            { "p": "Collect non-zeros from left to right into `temp`, pad with zeros to length `n`, and copy back. **Time:** O(N). **Space:** O(N)." },
+            { "h": "Better: Two Passes In Place" },
+            { "p": "First pass packs non-zeros at the front using a write pointer. Second pass fills the rest with zeros. **Time:** O(N). **Space:** O(1)." },
+            { "h": "Optimal: Two Pointers Swap" },
+            { "p": "Keep a write pointer `j = 0`. For each `i` from 0 to `n - 1`, if `nums[i] != 0`, swap `nums[i]` with `nums[j]` and increment `j`. Non-zeros settle at the front and zeros are pushed to the end in a single pass." },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/move-zeros-to-the-end-of-an-array",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/move-zeroes/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "remove-duplicates-from-sorted-array",
+          "title": "Remove Duplicates from Sorted Array",
+          "type": "practice",
+          "question": "Given an integer array nums sorted in non-decreasing order, remove duplicate values in place so that every unique value appears exactly once. The relative order of the unique values must remain unchanged. The first k positions of nums must contain all unique values, and the method must return k.",
+          "examples": [
+            { "input": "nums = [1, 1, 2]", "output": "k = 2, nums = [1, 2, _]", "explanation": "Two unique values: 1 and 2." },
+            { "input": "nums = [0, 0, 1, 1, 1, 2, 2, 3, 3, 4]", "output": "k = 5, nums = [0, 1, 2, 3, 4, _, _, _, _, _]", "explanation": "Five unique values: 0, 1, 2, 3, 4." }
+          ],
+          "explanation": [
+            { "h": "Intuition" },
+            { "p": "Because the array is sorted, duplicates sit next to each other. A new unique value is recognised exactly when it differs from the value just before it — no search is needed." },
+            { "h": "Optimal: Two Pointers In Place" },
+            { "p": "Keep `uniquePosition = 1` so that `nums[0]` already occupies the first slot of the unique sequence. A read pointer `current` from 1 onwards compares `nums[current]` with `nums[uniquePosition - 1]`. On a difference, write `nums[current]` into `nums[uniquePosition]` and advance `uniquePosition`." },
+            { "h": "Algorithm" },
+            { "list": ["If `n == 0` return 0.", "`uniquePosition = 1`.", "For `current` from 1 to `n - 1`, if `nums[current] != nums[uniquePosition - 1]` then `nums[uniquePosition++] = nums[current]`.", "Return `uniquePosition`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/remove-duplicates-from-a-sorted-array-in-place",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/remove-duplicates-from-sorted-array/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "find-missing-number",
+          "title": "Find Missing Number",
+          "type": "practice",
+          "question": "Given an array nums with distinct integers in the range [0, n]. This array represents a permutation of the integers from 0 to n with one element missing. Find the missing element in the array.",
+          "examples": [
+            { "input": "nums = [3, 0, 1]", "output": "2", "explanation": "Values 0, 1, and 3 are present in [0, 3]; 2 is missing." },
+            { "input": "nums = [0, 1]", "output": "2", "explanation": "Length is 2, so range is [0, 2]; 2 is missing." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Linear Search per Candidate" },
+            { "p": "For every candidate `0..n`, scan the array to check presence. **Time:** O(N^2). **Space:** O(1)." },
+            { "h": "Better: Boolean Frequency Array" },
+            { "p": "Mark each seen value in a boolean array of size `n + 1`. Return the first unmarked index. **Time:** O(N). **Space:** O(N)." },
+            { "h": "Optimal 1: Sum Formula" },
+            { "p": "`expected = n * (n + 1) / 2`; subtract the sum of `nums` from it. The difference is the missing number. Use a wider integer type to avoid overflow." },
+            { "h": "Optimal 2: XOR" },
+            { "p": "XOR every value from 0 to n together with every array value. Matching pairs cancel; the survivor is the missing number. No overflow risk." },
+            { "h": "Complexity (XOR / Sum)" },
+            { "p": "**Time:** O(N). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/bit-manipulation/missing-number-solutions",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/missing-number/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "union-of-two-sorted-arrays",
+          "title": "Union of Two Sorted Arrays",
+          "type": "practice",
+          "question": "Find the union of two sorted arrays, nums1 and nums2. The union contains all distinct elements that are present in either nums1 or nums2. Return the union array in sorted order.",
+          "examples": [
+            { "input": "nums1 = [1, 2, 2, 3, 4], nums2 = [2, 4, 6]", "output": "[1, 2, 3, 4, 6]", "explanation": "Distinct elements from both arrays." },
+            { "input": "nums1 = [1, 1, 2], nums2 = [2, 3, 3]", "output": "[1, 2, 3]", "explanation": "Duplicates appear only once." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Set-less Linear Check" },
+            { "p": "Walk through both arrays, using a linear search to skip a value already in the result. Sort at the end. **Time:** O((N + M)^2). **Space:** O(1) besides the result." },
+            { "h": "Better: Ordered Set" },
+            { "p": "Insert every value from both arrays into an ordered set. Traversal yields sorted distinct values. **Time:** O((N + M) log(N + M)). **Space:** O(N + M)." },
+            { "h": "Optimal: Two Pointers" },
+            { "p": "Both arrays are already sorted. Pointers `i` and `j` advance together: take the smaller value, or, on equality, take one copy and advance both. Before appending, compare with the last value in the result to skip in-array duplicates." },
+            { "h": "Algorithm" },
+            { "list": ["Initialize `i = 0`, `j = 0`, and an empty `result`.", "While both pointers are valid, pick the smaller of `nums1[i]`, `nums2[j]` (ties: take once and advance both).", "Before pushing, skip if it equals the last value in `result`.", "After one array ends, drain the other with the same duplicate check."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N + M). **Space:** O(1) besides the output." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/union-of-two-sorted-arrays",
+          "links": [
+            { "platform": "gfg", "url": "https://www.geeksforgeeks.org/problems/union-of-two-sorted-arrays-1587115621/1", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "intersection-of-two-sorted-arrays",
+          "title": "Intersection of Two Sorted Arrays",
+          "type": "practice",
+          "question": "Given two integer arrays nums1 and nums2, sorted in non-decreasing order, return their intersection in sorted order. The intersection must contain each element common to both arrays exactly once.",
+          "examples": [
+            { "input": "nums1 = [1, 2, 2, 3, 4], nums2 = [2, 2, 4, 6]", "output": "[2, 4]", "explanation": "Both 2 and 4 are present in both arrays." },
+            { "input": "nums1 = [1, 3, 5], nums2 = [2, 4, 6]", "output": "[]", "explanation": "No common value." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Linear Search" },
+            { "p": "For each value in `nums1`, scan `nums2`; before adding to the result, check it is not already present. **Time:** O(N × M). **Space:** O(1) besides the result." },
+            { "h": "Better: Hash Set" },
+            { "p": "Store distinct values of `nums1` in a set; for each value of `nums2`, insert into a second set if present in the first. Convert and sort the result. **Time:** O(N + M + R log R). **Space:** O(N + R)." },
+            { "h": "Optimal: Two Pointers on Sorted Arrays" },
+            { "p": "Walk `i` through `nums1` and `j` through `nums2`. If `nums1[i] < nums2[j]`, advance `i`; if greater, advance `j`. On equality, push the value (skip if it equals the last pushed value), then advance both pointers." },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N + M). **Space:** O(1) besides the result." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/intersection-of-two-arrays",
+          "links": [
+            { "platform": "gfg", "url": "https://www.geeksforgeeks.org/problems/intersection-of-two-sorted-arrays5205/1", "difficulty": "Easy" }
+          ]
+        }
+      ]
+    },
+    {
+      "lec": "3",
+      "title": "FAQs (Medium)",
+      "items": [
+        {
+          "slug": "majority-element-i",
+          "title": "Majority Element (> n/2)",
+          "type": "practice",
+          "question": "The majority element is the value that occurs more than half the time in an array. Given a non-empty integer array nums of length n with a guaranteed majority element, return that value.",
+          "examples": [
+            { "input": "nums = [2, 1, 1]", "output": "1", "explanation": "1 appears 2 times, which is more than 3 / 2." },
+            { "input": "nums = [-1, -1, -1, -1]", "output": "-1", "explanation": "-1 fills every position." }
+          ],
+          "explanation": [
+            { "h": "Brute Force" },
+            { "p": "For each candidate, scan the array and count. Return the first one whose count exceeds `n/2`. **Time:** O(N^2). **Space:** O(1)." },
+            { "h": "Better: Hash Map" },
+            { "p": "Count frequencies while scanning once, and return the first value whose count crosses the `n/2` threshold. **Time:** O(N). **Space:** O(N) in the worst case." },
+            { "h": "Optimal: Boyer–Moore Voting" },
+            { "p": "Treat different values as cancelling pairs. The majority element appears more than all other values combined, so its net votes survive the cancellation." },
+            { "h": "Algorithm" },
+            { "list": ["`candidate = 0`, `count = 0`.", "For each value: if `count == 0`, set `candidate = value`.", "Then do `count += (value == candidate) ? 1 : -1`.", "Return `candidate` (guaranteed to be the majority)."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/hashing/majority-element-n-by-2",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/majority-element/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "leaders-in-an-array",
+          "title": "Leaders in an Array",
+          "type": "practice",
+          "question": "Given a non-empty integer array nums, return all its leaders. An element is a leader if its value is strictly greater than every element to its right. The last element is always a leader. Return the leaders in the same order as they appear in the array.",
+          "examples": [
+            { "input": "nums = [16, 17, 4, 3, 5, 2]", "output": "[17, 5, 2]", "explanation": "17 beats everything on its right; 5 beats 2; 2 is rightmost." },
+            { "input": "nums = [5, 4, 3, 2, 1]", "output": "[5, 4, 3, 2, 1]", "explanation": "Every value beats everything on its right." }
+          ],
+          "explanation": [
+            { "h": "Brute Force" },
+            { "p": "For each index, check every value to its right; if none is `>=` the current, add it. **Time:** O(N^2). **Space:** O(1)." },
+            { "h": "Optimal: Right-to-Left Scan" },
+            { "p": "Only the **maximum** value on the right side matters. Scan from right to left, keeping `maxRight`. Any value strictly greater than `maxRight` is a leader; update `maxRight` to that value. Reverse the collected leaders at the end to restore original order." },
+            { "h": "Algorithm" },
+            { "list": ["`maxRight = nums[n - 1]`; append `nums[n - 1]` to the result.", "For `i` from `n - 2` down to 0: if `nums[i] > maxRight`, append `nums[i]` and set `maxRight = nums[i]`.", "Reverse the result."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N). **Space:** O(1) besides the output." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/leaders-in-an-array",
+          "links": [
+            { "platform": "gfg", "url": "https://www.geeksforgeeks.org/problems/leaders-in-an-array-1587115620/1", "difficulty": "Easy" },
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/buildings-with-an-ocean-view/", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "rearrange-array-elements-by-sign",
+          "title": "Rearrange Array Elements by Sign",
+          "type": "practice",
+          "question": "Given an integer array nums of even length with equal numbers of positive and negative values, arrange its values so the first value is positive and adjacent values have opposite signs. Return the rearranged array, preserving the relative order of the values within each sign.",
+          "examples": [
+            { "input": "nums = [-5, -2, 4, 7, -8, 4, 1, -6]", "output": "[4, -5, 7, -2, 4, -8, 1, -6]", "explanation": "Positives [4, 7, 4, 1] and negatives [-5, -2, -8, -6] alternate, starting with a positive." },
+            { "input": "nums = [-9, 2]", "output": "[2, -9]", "explanation": "The positive 2 comes first; -9 follows." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Two Lists" },
+            { "p": "Split into `positives` and `negatives` keeping input order, then write one value from each list into every consecutive pair. **Time:** O(N). **Space:** O(N)." },
+            { "h": "Optimal: Fixed Positions for Each Sign" },
+            { "p": "The rearranged array's signs are known in advance: even indices (0, 2, 4, …) are positive; odd indices (1, 3, 5, …) are negative. So a single pass can place each value directly." },
+            { "h": "Algorithm" },
+            { "list": ["Allocate `result` of length `n`.", "Set `posIdx = 0`, `negIdx = 1`.", "Scan `nums` left to right: positives go to `result[posIdx]` and `posIdx += 2`; negatives go to `result[negIdx]` and `negIdx += 2`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N). **Space:** O(N) for the output." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/rearrange-array-elements-by-sign",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/rearrange-array-elements-by-sign/", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "spiral-matrix",
+          "title": "Print the Matrix in Spiral Manner",
+          "type": "practice",
+          "question": "Given a rectangular matrix mat of size n x m. The matrix may contain any integer values, and every row has the same number of columns. Return all elements of mat in clockwise spiral order starting from the top-left cell.",
+          "examples": [
+            { "input": "mat = [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10], [11, 12, 13, 14, 15], [16, 17, 18, 19, 20]]", "output": "[1, 2, 3, 4, 5, 10, 15, 20, 19, 18, 17, 16, 11, 6, 7, 8, 9, 14, 13, 12]", "explanation": "Top row left to right, right column down, bottom row right to left, left column up; then repeat for the inner layer." },
+            { "input": "mat = [[1], [2], [3], [4]]", "output": "[1, 2, 3, 4]", "explanation": "Only one column: read top to bottom." }
+          ],
+          "explanation": [
+            { "h": "Intuition: Four Shrinking Boundaries" },
+            { "p": "Walk the outer frame of the matrix, then move inward. Four variables — `top`, `bottom`, `left`, `right` — mark the current layer. After each side is collected, its boundary moves inward. Checks before the bottom row and left column prevent re-visiting cells when a single row or column remains." },
+            { "h": "Algorithm" },
+            { "list": ["Initialise `top = 0`, `bottom = n - 1`, `left = 0`, `right = m - 1`.", "While `top <= bottom && left <= right`: traverse the top row left→right and `top++`; traverse the right column top→bottom and `right--`.", "If `top <= bottom`, traverse the bottom row right→left and `bottom--`.", "If `left <= right`, traverse the left column bottom→top and `left++`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n × m). **Space:** O(1) besides the output." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/multi-dimensional-arrays/spiral-traversal-of-a-matrix",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/spiral-matrix/", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "pascals-triangle-i",
+          "title": "Pascal's Triangle I — First N Rows",
+          "type": "practice",
+          "question": "Given an integer numRows where 1 <= numRows <= 30. Pascal's Triangle begins with one 1, and each interior value is the sum of the two values directly above it. Return the first numRows rows of Pascal's Triangle.",
+          "examples": [
+            { "input": "numRows = 5", "output": "[[1], [1, 1], [1, 2, 1], [1, 3, 3, 1], [1, 4, 6, 4, 1]]", "explanation": "Each row starts and ends with 1; interior values add the two above." },
+            { "input": "numRows = 1", "output": "[[1]]", "explanation": "Only the first row." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Recursive Definition" },
+            { "p": "Compute each cell by the recurrence `C(r, c) = C(r - 1, c - 1) + C(r - 1, c)` with `C(r, 0) = C(r, r) = 1`. Overlapping subproblems cause exponential blow-up. **Time:** O(2^n). **Space:** O(n) recursion depth." },
+            { "h": "Optimal: Iterative, Row by Row" },
+            { "p": "Reuse the previous row to build the next row. Each new row starts and ends with 1; every interior cell is the sum of two adjacent values in the previous row. Output size itself is O(n^2), so this is as fast as possible." },
+            { "h": "Algorithm" },
+            { "list": ["Initialise `triangle = []`.", "For `row` from 0 to `numRows - 1`, create `current` of length `row + 1` filled with 1.", "For `col` from 1 to `row - 1`, set `current[col] = triangle[row - 1][col - 1] + triangle[row - 1][col]`.", "Append `current` to `triangle`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n^2). **Space:** O(n^2) for the output." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/multi-dimensional-arrays/pascals-triangle-first-n-rows",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/pascals-triangle/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "pascals-triangle-ii",
+          "title": "Pascal's Triangle II — Specific Row",
+          "type": "practice",
+          "question": "Given an integer rowIndex representing a 0-indexed row in Pascal's Triangle. Every boundary value is 1, and every interior value is the sum of the two numbers directly above it. Return the row at rowIndex.",
+          "examples": [
+            { "input": "rowIndex = 3", "output": "[1, 3, 3, 1]", "explanation": "Row 0 is [1], row 1 is [1, 1], row 2 is [1, 2, 1], row 3 is [1, 3, 3, 1]." },
+            { "input": "rowIndex = 5", "output": "[1, 5, 10, 10, 5, 1]", "explanation": "Each interior value adds the two from row 4." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Build the Whole Triangle" },
+            { "p": "Build every row up to `rowIndex` and return the last one. **Time:** O(rowIndex^2). **Space:** O(rowIndex^2)." },
+            { "h": "Better: One-Row Update" },
+            { "p": "A new row depends only on the row above, so update one array in place, right to left (to preserve the upper-left value needed by the current position)." },
+            { "h": "Optimal: Binomial Coefficient Relation" },
+            { "p": "Each value in row `n` is a binomial coefficient. Start with 1 and use `C(n, c) = C(n, c - 1) * (n - c + 1) / c`. Multiply before dividing to keep integer arithmetic exact." },
+            { "h": "Algorithm" },
+            { "list": ["Append 1 to `result`.", "`value = 1`.", "For `c` from 1 to `rowIndex`: `value = value * (rowIndex - c + 1) / c`; append `value`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(rowIndex). **Space:** O(rowIndex) for the output." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/multi-dimensional-arrays/pascal-triangle-ii",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/pascals-triangle-ii/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "pascals-triangle-iii",
+          "title": "Pascal's Triangle III — Value at a Row and Column",
+          "type": "practice",
+          "question": "Given two integers r and c (1-indexed), return the value at row r, column c of Pascal's Triangle. Row 1 is [1]; every boundary value is 1 and every interior value equals the sum of the two values directly above it.",
+          "examples": [
+            { "input": "r = 5, c = 3", "output": "6", "explanation": "Row 5 (1-indexed) is [1, 4, 6, 4, 1]; the third value is 6." },
+            { "input": "r = 1, c = 1", "output": "1", "explanation": "The only value in row 1 is 1." }
+          ],
+          "explanation": [
+            { "h": "Intuition" },
+            { "p": "The value at row `r`, column `c` (1-indexed) of Pascal's Triangle is the binomial coefficient `C(r - 1, c - 1)`. No need to build the whole triangle — compute the coefficient directly." },
+            { "h": "Algorithm" },
+            { "list": ["Let `n = r - 1`, `k = c - 1`.", "Initialise `result = 1`.", "For `i` from 0 to `k - 1`: `result = result * (n - i) / (i + 1)` — multiply before dividing to stay in integers."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(c). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/multi-dimensional-arrays/pascals-triangle-first-n-rows",
+          "links": [
+            { "platform": "gfg", "url": "https://www.geeksforgeeks.org/problems/pascal-triangle0652/1", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "rotate-matrix-by-90-degrees",
+          "title": "Rotate Matrix by 90 Degrees",
+          "type": "practice",
+          "question": "Given a square integer matrix \"matrix\" of size n x n. Rotate matrix in-place by 90 degrees clockwise. Return nothing after the rotation.",
+          "examples": [
+            { "input": "matrix = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]", "output": "[[13, 9, 5, 1], [14, 10, 6, 2], [15, 11, 7, 3], [16, 12, 8, 4]]", "explanation": "The first column becomes the first row in reverse order; same for every column." },
+            { "input": "matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]", "output": "[[7, 4, 1], [8, 5, 2], [9, 6, 3]]", "explanation": "Each value lands at its clockwise-rotated position." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Auxiliary Matrix" },
+            { "p": "Copy each `matrix[row][col]` into `rotated[col][n - 1 - row]`; then copy back. **Time:** O(n^2). **Space:** O(n^2)." },
+            { "h": "Optimal: Transpose + Reverse Each Row" },
+            { "p": "After transposing (swap across the main diagonal), each original column becomes a row, but still in bottom-to-top order. Reversing each row completes the 90° clockwise rotation." },
+            { "h": "Algorithm" },
+            { "list": ["For `row` from 0 to `n - 1`, for `col` from `row + 1` to `n - 1`, swap `matrix[row][col]` with `matrix[col][row]`.", "For each row, reverse its elements in place."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n^2). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/multi-dimensional-arrays/rotate-matrix-90-degrees-clockwise",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/rotate-image/", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "set-matrix-zeroes",
+          "title": "Set Matrix Zeroes",
+          "type": "practice",
+          "question": "Given an m x n integer matrix matrix. If any element is 0, every element in that element's row and column must become 0. Modify the matrix in place.",
+          "examples": [
+            { "input": "matrix = [[1,2,0,4],[5,6,7,8],[9,0,11,12],[13,14,15,16]]", "output": "[[0,0,0,0],[5,0,0,8],[0,0,0,0],[13,0,0,16]]", "explanation": "Zeros at (0,2) and (2,1) clear rows 0 and 2 and columns 2 and 1." },
+            { "input": "matrix = [[0,1,2],[3,4,5],[6,0,8]]", "output": "[[0,0,0],[0,0,5],[0,0,0]]", "explanation": "Rows 0, 2 and columns 0, 1 become zero." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Copy of the Matrix" },
+            { "p": "Keep a copy to read original zeros from. For each zero, clear its row and column in the real matrix. **Time:** O(m × n × (m + n)). **Space:** O(m × n)." },
+            { "h": "Better: Row and Column Marker Arrays" },
+            { "p": "Scan once to mark the rows and columns that contain any zero in two boolean arrays. Scan again to zero every cell whose row or column is marked. **Time:** O(m × n). **Space:** O(m + n)." },
+            { "h": "Optimal: Use the First Row and First Column as Markers" },
+            { "p": "Use `matrix[i][0]` and `matrix[0][j]` as the markers. Track separately whether the first row or first column themselves need zeroing (because their cells also serve as markers)." },
+            { "h": "Algorithm" },
+            { "list": ["Record `firstRowZero` and `firstColZero` by scanning row 0 and column 0.", "For every other cell `(i, j)` with a zero, set `matrix[i][0] = 0` and `matrix[0][j] = 0`.", "Scan from `(1,1)` to `(m-1,n-1)`: zero `matrix[i][j]` if its row or column marker is 0.", "If `firstRowZero`, zero row 0. If `firstColZero`, zero column 0."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(m × n). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/multi-dimensional-arrays/set-matrix-zeroes",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/set-matrix-zeroes/", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "two-sum",
+          "title": "Two Sum",
+          "type": "practice",
+          "question": "Given an integer array nums and an integer target, return the indices of two different elements whose values add up to target. The two elements must come from different positions. Their values may be equal provided they occur at separate indices. Return an empty array when no valid pair exists.",
+          "examples": [
+            { "input": "nums = [2, 7, 11, 15], target = 9", "output": "[0, 1]", "explanation": "nums[0] + nums[1] = 9." },
+            { "input": "nums = [3, 3], target = 6", "output": "[0, 1]", "explanation": "Same value, different indices." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Check Every Pair" },
+            { "p": "Two nested loops consider every pair once. **Time:** O(N^2). **Space:** O(1)." },
+            { "h": "Better: Sort + Two Pointers" },
+            { "p": "Store `(value, original index)` pairs, sort by value, then use two pointers. The sum tells which pointer to move. Returns the original indices. **Time:** O(N log N). **Space:** O(N)." },
+            { "h": "Optimal: Hash Map Lookup" },
+            { "p": "Scan once. For each value `v` at index `i`, check if `target - v` is already in the map; if so, return the stored index and `i`. Otherwise, store `(v, i)` and continue." },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N) average. **Space:** O(N)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/hashing/two-sum",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/two-sum/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "3-sum",
+          "title": "3 Sum",
+          "type": "practice",
+          "question": "Given an integer array nums, find all unique triplets [nums[i], nums[j], nums[k]] where i, j, and k are distinct indices and nums[i] + nums[j] + nums[k] == 0. Return all such triplets without any duplicates.",
+          "examples": [
+            { "input": "nums = [-1, 0, 1, 2, -1, -4]", "output": "[[-1, -1, 2], [-1, 0, 1]]", "explanation": "Two unique triplets sum to 0." },
+            { "input": "nums = [0, 0, 0]", "output": "[[0, 0, 0]]", "explanation": "The single valid triplet sums to 0." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Three Nested Loops" },
+            { "p": "Check every `i < j < k`. Store each valid triplet sorted in a set to remove duplicates. **Time:** O(N^3) (worst O(N^3 log N) with an ordered set). **Space:** O(K) for unique triplets." },
+            { "h": "Better: Fix Two, Hash the Third" },
+            { "p": "Fix `i` and `j`; look for `-(nums[i] + nums[j])` in a hash set that holds elements seen between them. **Time:** O(N^2). **Space:** O(N)." },
+            { "h": "Optimal: Sort + Two Pointers" },
+            { "p": "Sort the array. Fix `i`, then use pointers `j = i + 1` and `k = n - 1`. Shrink the window based on the sum compared to zero. Skip duplicates for all three indices to avoid repeated triplets." },
+            { "h": "Algorithm" },
+            { "list": ["Sort `nums`.", "For `i` from 0 to `n - 3`: skip if `nums[i] == nums[i - 1]`.", "Set `j = i + 1`, `k = n - 1`; while `j < k`, compute `sum = nums[i] + nums[j] + nums[k]`.", "If `sum == 0`, record the triplet, advance both pointers past duplicates. If `sum < 0`, `j++`. If `sum > 0`, `k--`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N^2). **Space:** O(1) besides the output." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/3sum",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/3sum/", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "4-sum",
+          "title": "4 Sum",
+          "type": "practice",
+          "question": "Given an integer array nums and an integer target, find all unique quadruplets whose sum is equal to target. Each quadruplet must contain elements from four distinct indices. Repeated values are allowed as long as they come from different indices. The answer should not contain duplicate quadruplets.",
+          "examples": [
+            { "input": "nums = [1, 0, -1, 0, -2, 2], target = 0", "output": "[[-2, -1, 1, 2], [-2, 0, 0, 2], [-1, 0, 0, 1]]", "explanation": "Three unique zero-sum quadruplets." },
+            { "input": "nums = [2, 2, 2, 2, 2], target = 8", "output": "[[2, 2, 2, 2]]", "explanation": "Only one distinct quadruplet, even though many index combinations exist." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Four Nested Loops" },
+            { "p": "Try every combination of four distinct indices and dedupe via a set of sorted tuples. **Time:** O(N^4). **Space:** O(K)." },
+            { "h": "Better: Three Loops + Hash Set" },
+            { "p": "Fix `i`, `j`, `k`; look for `target - (nums[i] + nums[j] + nums[k])` in a hash set that holds elements between `k` and `l`. **Time:** O(N^3). **Space:** O(N)." },
+            { "h": "Optimal: Sort + Two Pointers" },
+            { "p": "Sort the array. Fix `i` and `j` with two outer loops; use two pointers `k` and `l` to find pairs with the required remaining sum. Skip duplicates for every one of the four indices." },
+            { "h": "Algorithm" },
+            { "list": ["Sort `nums`.", "For `i` from 0 to `n - 4` (skip duplicates of `nums[i]`).", "For `j` from `i + 1` to `n - 3` (skip duplicates of `nums[j]`).", "Set `k = j + 1`, `l = n - 1`; while `k < l`, compute the four-sum and move pointers like in 3Sum, skipping duplicates on matches."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N^3). **Space:** O(1) besides the output." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/4sum",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/4sum/", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "sort-colors",
+          "title": "Sort an Array of 0's, 1's and 2's",
+          "type": "practice",
+          "question": "Given an array nums containing only 0s, 1s, and 2s, sort it in ascending order in place.",
+          "examples": [
+            { "input": "nums = [2, 0, 2, 1, 1, 0]", "output": "[0, 0, 1, 1, 2, 2]", "explanation": "All 0s first, then 1s, then 2s." },
+            { "input": "nums = [2, 0, 1]", "output": "[0, 1, 2]", "explanation": "Arranged in ascending order." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Generic Sort" },
+            { "p": "Call the standard library sort. **Time:** O(N log N). **Space:** O(1)–O(N)." },
+            { "h": "Better: Counting" },
+            { "p": "Count occurrences of 0, 1 and 2, then overwrite the array. **Time:** O(N) in two passes. **Space:** O(1)." },
+            { "h": "Optimal: Dutch National Flag" },
+            { "p": "Three pointers `low`, `mid`, `high` partition the array into four regions: `[0..low-1]` all 0s, `[low..mid-1]` all 1s, `[mid..high]` unknown, `[high+1..n-1]` all 2s. Walk `mid` through the unknown region, swapping as needed." },
+            { "h": "Algorithm" },
+            { "list": ["`low = 0`, `mid = 0`, `high = n - 1`.", "While `mid <= high`: if `nums[mid] == 0`, swap `nums[low++]` and `nums[mid++]`; if `nums[mid] == 1`, `mid++`; if `nums[mid] == 2`, swap `nums[mid]` and `nums[high--]` (do not increment `mid`)."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/sort-array-0s-1s-2s",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/sort-colors/", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "kadanes-algorithm",
+          "title": "Kadane's Algorithm — Maximum Subarray Sum",
+          "type": "practice",
+          "question": "Given an integer array nums, return the maximum possible sum of a non-empty contiguous subarray. A contiguous subarray contains consecutive elements from the original array. Return 0 when nums is empty.",
+          "examples": [
+            { "input": "nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]", "output": "6", "explanation": "The subarray [4, -1, 2, 1] has sum 6." },
+            { "input": "nums = [-5, -2, -8, -1]", "output": "-1", "explanation": "All values are negative; the single-element [-1] is the best." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: All Subarrays" },
+            { "p": "Three nested loops compute every subarray sum. **Time:** O(N^3). **Space:** O(1)." },
+            { "h": "Better: Running Sum per Start" },
+            { "p": "Fix `start`; extend `end` one element at a time, keeping a running sum. **Time:** O(N^2). **Space:** O(1)." },
+            { "h": "Optimal: Kadane's Algorithm" },
+            { "p": "At each index, decide whether to extend the current subarray or start fresh from `nums[i]`. If the running sum drops to a non-positive value, restart — any further subarray does better without the negative prefix." },
+            { "h": "Algorithm" },
+            { "list": ["`maxSum = nums[0]`; `currentSum = 0`.", "For each `value` in `nums`: `currentSum += value`; `maxSum = max(maxSum, currentSum)`.", "If `currentSum < 0`, set `currentSum = 0`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/kadanes-algorithm",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/maximum-subarray/", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "next-permutation",
+          "title": "Next Permutation",
+          "type": "practice",
+          "question": "Given an integer array nums, which may contain duplicate values, rearrange its elements to form the next lexicographically greater permutation. If no greater permutation exists, rearrange the array into its lowest possible order (ascending order). The rearrangement must be done in-place without using any extra array.",
+          "examples": [
+            { "input": "nums = [2, 1, 5, 4, 3, 0, 0]", "output": "[2, 3, 0, 0, 1, 4, 5]", "explanation": "The suffix [5, 4, 3, 0, 0] is non-increasing. Swap pivot 1 with 3, then sort the suffix ascending." },
+            { "input": "nums = [3, 2, 1]", "output": "[1, 2, 3]", "explanation": "Already the largest permutation; wrap around to the smallest." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Generate All Permutations" },
+            { "p": "Build every permutation, sort them lexicographically, find the first one strictly greater than the input. **Time:** O(N! × N log(N!)). **Space:** O(N! × N)." },
+            { "h": "Optimal: Pivot, Successor, Reverse" },
+            { "p": "The suffix in non-increasing order is already at its maximum. The smallest change that still produces a greater permutation is: swap the value just before that suffix (the **pivot**) with the smallest value in the suffix greater than it, then make the suffix ascending (which is its smallest arrangement)." },
+            { "h": "Algorithm" },
+            { "list": ["Find the largest `i` with `nums[i] < nums[i + 1]`. If none, reverse the array and stop.", "Find the largest `j > i` with `nums[j] > nums[i]`.", "Swap `nums[i]` and `nums[j]`.", "Reverse the suffix `nums[i + 1 .. n - 1]`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/recursion-and-backtracking/next-permutation",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/next-permutation/", "difficulty": "Medium" }
+          ]
+        }
+      ]
+    },
+    {
+      "lec": "4",
+      "title": "FAQs (Hard)",
+      "items": [
+        {
+          "slug": "majority-element-ii",
+          "title": "Majority Element II (> n/3)",
+          "type": "practice",
+          "question": "Given a non-empty integer array nums of length n, return all distinct elements that appear more than floor(n/3) times in the array. The elements can be returned in any order. If no such element exists, return an empty list.",
+          "examples": [
+            { "input": "nums = [1, 2, 3, 1, 2, 1, 2, 4, 2, 1]", "output": "[1, 2]", "explanation": "Both 1 and 2 appear 4 times; threshold floor(10/3) = 3." },
+            { "input": "nums = [-1, -1, -1, 2, 3, 2, 2]", "output": "[-1, 2]", "explanation": "Both appear 3 times; threshold floor(7/3) = 2." }
+          ],
+          "explanation": [
+            { "h": "Intuition" },
+            { "p": "There can be at most two values appearing more than `n/3` times — three such values would require more than `n` positions." },
+            { "h": "Brute Force / Better" },
+            { "p": "Brute force counts every candidate: O(N^2) time, O(1) space. A hash map reduces it to O(N) time with O(N) space." },
+            { "h": "Optimal: Extended Boyer–Moore Voting" },
+            { "p": "Keep two candidates `c1`, `c2` and counts `cnt1`, `cnt2`. Vote for one, vote against both when a new value differs. After one pass, verify with a second pass that counts both candidates exceed `n/3`." },
+            { "h": "Algorithm" },
+            { "list": ["Initialise `c1 = INT_MIN`, `c2 = INT_MIN`, `cnt1 = 0`, `cnt2 = 0`.", "For each value: if `cnt1 == 0` and `value != c2`, set `c1 = value`, `cnt1 = 1`; else if `cnt2 == 0` and `value != c1`, set `c2 = value`, `cnt2 = 1`; else if `value == c1`, `cnt1++`; else if `value == c2`, `cnt2++`; else `cnt1--`, `cnt2--`.", "Second pass: count real occurrences of `c1` and `c2`; include those with count > `n/3`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/hashing/majority-element-ii-n-by-3",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/majority-element-ii/", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "find-repeating-and-missing-number",
+          "title": "Find the Repeating and Missing Number",
+          "type": "practice",
+          "question": "Given an unsorted array nums of size n containing numbers from 1 to n, exactly one number appears twice and exactly one number is missing. Find the duplicate number and the missing number.",
+          "examples": [
+            { "input": "nums = [3, 1, 2, 5, 3]", "output": "[3, 4]", "explanation": "For n = 5, expected values 1..5; 3 occurs twice and 4 is absent." },
+            { "input": "nums = [1, 1]", "output": "[1, 2]", "explanation": "1 is repeated; 2 is missing." }
+          ],
+          "explanation": [
+            { "h": "Brute Force / Better" },
+            { "p": "Brute force counts each candidate from 1..n: O(N^2) time, O(1) space. A frequency array marks occurrences in one pass: O(N) time, O(N) space." },
+            { "h": "Optimal 1: Math (Sum + Sum of Squares)" },
+            { "p": "Let `S1 = sum(nums) - sum(1..n)` and `S2 = sum(nums^2) - sum(1..n^2)`. Then `S1 = x - y` and `S2 = x^2 - y^2 = (x - y)(x + y)`, so `x + y = S2 / S1`. Solve for `x` (repeating) and `y` (missing). Use wider integers to avoid overflow." },
+            { "h": "Optimal 2: XOR Partition" },
+            { "p": "XOR all values with 1..n to get `xr = x XOR y`. Any set bit of `xr` separates `x` and `y`. Partition the numbers (both in `nums` and in 1..n) by that bit to isolate each via XOR within its group. Finally, scan `nums` to decide which group is the repeater and which is the missing one." },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/find-the-missing-and-repeating-numbers-in-an-array",
+          "links": [
+            { "platform": "gfg", "url": "https://www.geeksforgeeks.org/problems/find-missing-and-repeating2512/1", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "count-inversions",
+          "title": "Count Inversions",
+          "type": "practice",
+          "question": "Given an integer array arr of size n, count the total number of inversions in the array. An inversion is a pair of indices (i, j) such that i < j and arr[i] > arr[j].",
+          "examples": [
+            { "input": "arr = [8, 4, 2, 1, 5, 3, 7, 6]", "output": "13", "explanation": "8 forms 7 inversions, 4 forms 3, 2 forms 1, 5 forms 1, 7 forms 1 — total 13." },
+            { "input": "arr = [2, 2, 1, -1]", "output": "5", "explanation": "Equal values do not form inversions since the condition is strict." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Pair Scan" },
+            { "p": "Two nested loops count inversions directly. **Time:** O(N^2). **Space:** O(1)." },
+            { "h": "Optimal: Count While Merging" },
+            { "p": "Reuse merge sort. When merging two sorted halves, if `right[j] < left[i]`, every element remaining in the left half also forms an inversion with `right[j]`. Add `mid - i + 1` to the inversion count in one step, instead of pair-by-pair comparisons." },
+            { "h": "Algorithm" },
+            { "list": ["Run merge sort over the array copy.", "Base case: single element returns 0.", "Recursively sort and count inversions in the left and right halves.", "During merge, when picking from the right half, add `mid - leftIndex + 1` to the count.", "Return the total."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N log N). **Space:** O(N) for merge buffers." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/sorting/count-inversions-in-an-array-using-merge-sort",
+          "links": [
+            { "platform": "gfg", "url": "https://www.geeksforgeeks.org/problems/inversion-of-array-1587115620/1", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "reverse-pairs",
+          "title": "Reverse Pairs",
+          "type": "practice",
+          "question": "Given an integer array nums of length n, count the number of pairs of indices (i, j) such that 0 <= i < j < n and nums[i] > 2 * nums[j].",
+          "examples": [
+            { "input": "nums = [10, 5, 2, 6, 1, 8, 3, -2]", "output": "14", "explanation": "Every element before -2 forms a pair with -2, plus (10,2), (10,1), (10,3), (5,2), (5,1), (6,1), (8,3) — total 14." },
+            { "input": "nums = [-5, -5, -3, -2]", "output": "4", "explanation": "The two -5s pair with each other and both with -3; -3 pairs with -2." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Pair Scan" },
+            { "p": "Two nested loops check every pair; use 64-bit arithmetic for `2 * nums[j]`. **Time:** O(N^2). **Space:** O(1)." },
+            { "h": "Optimal: Merge Sort with a Counting Pass" },
+            { "p": "Sort by merge sort. Before merging, both halves are sorted, so a single sweep can count cross pairs: for each left-half value, advance a right pointer while `left[i] > 2 * right[j]`. Monotonicity means the pointer never moves back as `i` advances. Then merge normally — do not fold the counting into the merge step or ties can be miscounted." },
+            { "h": "Algorithm" },
+            { "list": ["Base case: single element contributes 0.", "Recursively count in left and right halves.", "Counting pass: for each left-half index `i`, advance `j` in the right half while `left[i] > 2 * right[j]`; add `j` to the count.", "Merge the two halves in sorted order."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N log N). **Space:** O(N)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/sorting/count-reverse-pairs",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/reverse-pairs/", "difficulty": "Hard" }
+          ]
+        },
+        {
+          "slug": "maximum-product-subarray",
+          "title": "Maximum Product Subarray",
+          "type": "practice",
+          "question": "Given an integer array nums, return the maximum product of a non-empty contiguous subarray. A contiguous subarray contains consecutive elements from the original array. Return 0 when nums is empty.",
+          "examples": [
+            { "input": "nums = [2, 3, -2, 4]", "output": "6", "explanation": "The subarray [2, 3] has product 6." },
+            { "input": "nums = [-2, 0, -1]", "output": "0", "explanation": "The subarray [0] gives 0; no other subarray beats it." }
+          ],
+          "explanation": [
+            { "h": "Brute Force / Better" },
+            { "p": "Brute force computes every subarray product in O(N^3). Reusing a running product per start reduces it to O(N^2)." },
+            { "h": "Optimal: Prefix and Suffix Products" },
+            { "p": "A zero resets any running product; a negative value flips the sign. Compute two running products, one from the left and one from the right, resetting each to 1 whenever it hits 0. The best subarray always ends on a prefix or starts on a suffix boundary, so the maximum of all prefix and suffix values is the answer." },
+            { "h": "Algorithm" },
+            { "list": ["`prefix = 1`, `suffix = 1`, `maxProduct = nums[0]`.", "For `i` from 0 to `n - 1`: if `prefix == 0`, `prefix = 1`; if `suffix == 0`, `suffix = 1`.", "`prefix *= nums[i]`; `suffix *= nums[n - 1 - i]`.", "`maxProduct = max(maxProduct, max(prefix, suffix))`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/maximum-product-subarray",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/maximum-product-subarray/", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "merge-two-sorted-arrays-without-extra-space",
+          "title": "Merge Two Sorted Arrays Without Extra Space",
+          "type": "practice",
+          "question": "Given two integer arrays nums1 and nums2, along with two integers m and n, merge both arrays into a single sorted array stored in nums1. The first m elements of nums1 and all n elements of nums2 are sorted in non-decreasing order. The remaining n positions in nums1 contain placeholder zeros to accommodate the elements of nums2.",
+          "examples": [
+            { "input": "nums1 = [1, 2, 3, 0, 0, 0], m = 3, nums2 = [2, 5, 6], n = 3", "output": "[1, 2, 2, 3, 5, 6]", "explanation": "Merged sorted result stored in nums1." },
+            { "input": "nums1 = [4, 5, 6, 0, 0, 0], m = 3, nums2 = [1, 2, 3], n = 3", "output": "[1, 2, 3, 4, 5, 6]", "explanation": "All of nums2 shifts in front of nums1." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Copy and Sort" },
+            { "p": "Copy `nums2` into the trailing slots of `nums1` and sort the whole thing. **Time:** O((m + n) log(m + n)). **Space:** O(1)." },
+            { "h": "Optimal: Reverse Two Pointers" },
+            { "p": "Both arrays are sorted, so the largest unplaced value is always at the end of one of them. Filling `nums1` from the back guarantees that an empty slot is always available at the write pointer." },
+            { "h": "Algorithm" },
+            { "list": ["`p1 = m - 1`, `p2 = n - 1`, `write = m + n - 1`.", "While `p2 >= 0`: if `p1 >= 0 && nums1[p1] > nums2[p2]`, write `nums1[p1--]` into `nums1[write--]`; else write `nums2[p2--]` into `nums1[write--]`.", "Any remaining elements in `nums1` are already in place."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(m + n). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/merge-two-sorted-arrays-without-extra-space",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/merge-sorted-array/", "difficulty": "Easy" }
+          ]
+        }
+      ]
+    }
+  ]
+}
