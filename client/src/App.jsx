@@ -13,6 +13,8 @@ import DashboardPage from './pages/DashboardPage.jsx';
 import SubjectPage from './pages/SubjectPage.jsx';
 import TopicPage from './pages/TopicPage.jsx';
 import QuizPage from './pages/QuizPage.jsx';
+import BeginnerDsaHomePage from './pages/BeginnerDsaHomePage.jsx';
+import BeginnerDsaTopicPage from './pages/BeginnerDsaTopicPage.jsx';
 
 export default function App() {
   return (
@@ -29,6 +31,8 @@ export default function App() {
         <Route path="core/:subjectId" element={<SubjectPage />} />
         <Route path="core/:subjectId/:topicId" element={<TopicPage />} />
         <Route path="core/:subjectId/quiz/:sectionId" element={<QuizPage />} />
+        <Route path="beginner-dsa" element={<BeginnerDsaHomePage />} />
+        <Route path="beginner-dsa/:topicId" element={<BeginnerDsaTopicPage />} />
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="my-spaces" element={<MySpacesPage />} />
         <Route

@@ -6,6 +6,12 @@
       "title": "Learn From Zero",
       "sheets": [
         {
+          "id": "beginner-dsa",
+          "kind": "beginner-dsa",
+          "title": "Complete DSA Beginner",
+          "icon": "beginner"
+        },
+        {
           "id": "sequence-dsa-sheet",
           "title": "Sequence DSA Sheet",
           "icon": "sequence",
