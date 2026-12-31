@@ -11,12 +11,12 @@
           "slug": "selection-sort",
           "title": "Selection Sort",
           "type": "concept",
-          "question": "Given an array of integers, sort its values from smallest to largest using the Selection Sort algorithm. Selection Sort repeatedly finds the smallest value in the unsorted portion of the array and places it at the next boundary of the sorted portion.",
+          "question": "Given an integer array arr, sort its values from smallest to largest using selection sort. Selection sort finds the smallest value still left to sort and puts it in the next position.",
           "examples": [
             {
               "input": "arr = [29, 10, 14, 37, 13]",
               "output": "[10, 13, 14, 29, 37]",
-              "explanation": "Value 10 is selected first, followed by 13, 14 and 29. Every selected value is placed at the next boundary of the sorted part."
+              "explanation": "Value 10 is selected first, followed by 13, 14, and 29. Every selected value is placed at the next boundary of the sorted part."
             },
             {
               "input": "arr = [7]",
@@ -26,15 +26,234 @@
           ],
           "explanation": [
             { "h": "Intuition" },
-            { "p": "Selection sort leaves the already-sorted left side alone. On each pass, it scans the unsorted right side for the smallest value, remembers where that value sits, and swaps it into the next boundary position of the sorted side. Only one swap happens per pass, which keeps the number of writes low." },
+            { "p": "Selection sort leaves the values already sorted on the left alone. It searches only the values still left to sort. As it searches, it remembers where the smallest value is, rather than moving values every time it finds a smaller one. Once the scan finishes, that smallest remaining value is swapped into the next boundary position of the sorted side. Keeping the swap for the end of the pass means at most one swap per pass." },
             { "h": "Algorithm" },
-            { "list": ["For i from 0 to n-2, treat index i as the next boundary of the sorted side.", "Scan indices i..n-1 and record the index of the smallest value.", "Swap that value with the one at index i.", "After n-1 passes the array is sorted."] },
+            { "list": ["Let `n` be the array length. If `n <= 1` there is nothing to do.", "Use `boundary` for the next position to fill, starting at 0. Each pass begins with `minIndex = boundary`.", "For `current` from `boundary + 1` to `n - 1`, if `arr[current] < arr[minIndex]` update `minIndex = current`.", "After the scan, swap `arr[boundary]` with `arr[minIndex]` when the indices differ.", "Increase `boundary` by one and repeat while `boundary < n - 1`."] },
             { "h": "Complexity" },
-            { "p": "**Time:** O(n^2) in the best, average and worst case — the inner scan always runs. **Space:** O(1), it sorts in place. It is **not stable**: equal values can switch order during the swap." }
+            { "p": "**Time:** O(n^2) in the best, average and worst case — the inner scan always runs, even on sorted input. The total number of comparisons is `n(n - 1) / 2`. **Space:** O(1) — the sort rearranges values inside the given array using a few index variables." },
+            { "h": "Stability" },
+            { "p": "Selection sort as shown is **not stable**. A swap can move one occurrence of an equal value past another. Labelling the equal values as 4a and 4b in `[4a, 2, 4b, 1]`, the first pass swaps 1 with 4a and leaves 4b before 4a in the final array." },
+            { "h": "When is it useful?" },
+            { "p": "Selection sort separates two jobs cleanly: find the smallest remaining value, then move it into place. It is worth considering for a small input where moving an item costs much more than comparing two items, because every pass uses at most one swap. For large or almost-sorted arrays an O(n log n) algorithm such as merge sort is a much better choice." }
           ],
-          "striverBlogUrl": "https://takeuforward.org/data-structure/selection-sort-algorithm/",
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/sorting/selection-sort-algorithm",
           "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/sort-an-array/", "difficulty": "Medium" },
+            { "platform": "gfg", "url": "https://www.geeksforgeeks.org/problems/selection-sort/1", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "bubble-sort",
+          "title": "Bubble Sort",
+          "type": "concept",
+          "question": "An integer array arr is given. Rearrange all values in non-decreasing order by applying the bubble sort algorithm. During every pass, adjacent values must be compared. Whenever a left value is greater than a right value, both values must be swapped. Return the sorted array.",
+          "examples": [
+            {
+              "input": "arr = [5, 1, 4, 2, 8]",
+              "output": "[1, 2, 4, 5, 8]",
+              "explanation": "Larger values move right after adjacent swaps. Value 8 stays near the end, and values 5 and 4 move right until the final order becomes sorted."
+            },
+            {
+              "input": "arr = [7]",
+              "output": "[7]",
+              "explanation": "A single value already occupies the correct position, so no comparison or swap is required."
+            }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Bubble Sort with Fixed Passes" },
+            { "p": "Bubble sort starts from a very small idea: compare neighbouring values and fix the pair when the order looks wrong. A single swap only repairs one local pair, but repeated local repairs slowly create global order. After one complete pass, the largest value among the unsorted part reaches the far right. The next pass moves the next largest value to the position just before the final value." },
+            { "h": "Algorithm" },
+            { "list": ["Let `n` be the array length. Loop `pass` from 0 through `n - 2`.", "On each pass, scan `current` from 0 to `n - pass - 1`, comparing `arr[current]` and `arr[current + 1]`.", "If the left value is greater, swap the pair.", "After the loop ends, the array is sorted."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n^2) in the best, average and worst case — the nested loops perform `(n - 1) + (n - 2) + ... + 1` adjacent comparisons. **Space:** O(1) — only loop variables and one temporary value are maintained." },
+            { "h": "Optimal: Stop After a Pass Without Swaps" },
+            { "p": "The basic idea can be made kinder to already sorted data. A pass with zero swaps gives a quiet but powerful signal: every adjacent pair is already ordered. A boolean flag named `swapped` records whether a pass changed the array. When no swap occurs, the algorithm stops immediately. The worst case stays quadratic, but a sorted array finishes after one scan." },
+            { "h": "Algorithm" },
+            { "list": ["Before each pass, set `swapped = false`.", "Run the inner adjacent scan as before. Whenever a swap happens, set `swapped = true`.", "After the inner loop, break out of the outer loop if `swapped` is still false."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n^2) in the average and worst cases; **O(n)** in the best case, when the array is already sorted, because one full pass makes no swaps and the algorithm exits. **Space:** O(1)." },
+            { "h": "Stability" },
+            { "p": "Bubble sort is **stable**. Equal values are not swapped because the comparison uses `>` instead of `>=`, so their original order is preserved." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/sorting/bubble-sort-algorithm",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/sort-an-array/", "difficulty": "Medium" },
+            { "platform": "gfg", "url": "https://www.geeksforgeeks.org/problems/bubble-sort/1", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "insertion-sort",
+          "title": "Insertion Sort",
+          "type": "concept",
+          "question": "An integer array arr is given. Rearrange all values in non-decreasing order by applying the insertion sort algorithm. During every pass, the current value from the unsorted part must be inserted into the correct position inside the sorted prefix. Return the sorted array.",
+          "examples": [
+            {
+              "input": "arr = [12, 11, 13, 5, 6]",
+              "output": "[5, 6, 11, 12, 13]",
+              "explanation": "Value 11 is inserted before 12, value 13 remains after the sorted prefix, value 5 moves to the front, and value 6 is inserted after 5."
+            },
+            {
+              "input": "arr = [4]",
+              "output": "[4]",
+              "explanation": "A single value already forms a sorted array, so no shift or insertion is required."
+            }
+          ],
+          "explanation": [
+            { "h": "Intuition" },
+            { "p": "Insertion sort treats the first value as a sorted prefix of size one, then places each next value in its correct position within that sorted left part. Larger prefix values are shifted one position right to create space for the current value, called the `key`. It works well for already sorted or nearly sorted arrays because only a few shifts are needed. In a reverse-sorted array each new value must move past all earlier values, which costs many comparisons and shifts." },
+            { "h": "Algorithm" },
+            { "list": ["Let `n` be the array length. For `index` from 1 through `n - 1`, store `key = arr[index]`.", "Set `position = index - 1` and scan the sorted prefix right to left.", "While `position >= 0` and `arr[position] > key`, copy `arr[position]` into `arr[position + 1]` and decrement `position`.", "Write `key` into `arr[position + 1]`.", "After the loop, the array is sorted."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n^2) in the average and worst cases, because each key can shift across a sorted prefix of size up to `n - 1`. **Best case:** O(n), when the array is already sorted — each key needs one comparison and no shift. **Space:** O(1) — only `key`, `position` and loop variables are kept." },
+            { "h": "Stability" },
+            { "p": "Insertion sort is **stable**. Equal values are not shifted across each other because the shift condition uses `arr[position] > key`, not `>=`. Equal values keep their original relative order." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/sorting/insertion-sort-algorithm",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/sort-an-array/", "difficulty": "Medium" },
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/insertion-sort-list/", "difficulty": "Medium" }
+          ]
+        }
+      ]
+    },
+    {
+      "lec": "2",
+      "title": "Sorting-II",
+      "items": [
+        {
+          "slug": "merge-sort",
+          "title": "Merge Sort",
+          "type": "concept",
+          "question": "Given an array arr, the task is to sort its elements from smallest to largest using merge sort. Merge sort is a sorting algorithm that follows the divide-and-conquer approach. It divides the array into smaller parts until each part contains one element, then merges these parts back together in sorted order.",
+          "examples": [
+            {
+              "input": "arr = [38, 27, 43, 10]",
+              "output": "[10, 27, 38, 43]",
+              "explanation": "The array is divided into [38, 27] and [43, 10]. Smaller parts become [27, 38] and [10, 43], then both sorted parts are merged into [10, 27, 38, 43]."
+            },
+            {
+              "input": "arr = [5]",
+              "output": "[5]",
+              "explanation": "A single value already forms a sorted range, so no split or merge is required."
+            }
+          ],
+          "explanation": [
+            { "h": "Intuition" },
+            { "p": "The idea is to break the array into smaller parts that are easy to sort. Divide the array into two halves, then divide each half again, until each part has just one element. A single element is already sorted, so no further split is needed. Then **merge** these small parts in sorted order: compare the first remaining value from each side and take the smaller one. To merge `[27, 38]` and `[10, 43]`, compare 27 and 10 — take 10, then compare 27 and 43 — take 27, then take 38 and copy the remaining 43. The result is `[10, 27, 38, 43]`. Every merge produces a larger sorted part until one sorted array remains." },
+            { "h": "Algorithm" },
+            { "list": ["Call `mergeSort(arr, left, right)` with `left = 0` and `right = n - 1`.", "Base case: when `left >= right` the range has at most one element and is already sorted — return.", "Compute `mid = left + (right - left) / 2` to split the range into two halves.", "Recursively sort `arr[left..mid]` and `arr[mid + 1..right]`.", "Merge: copy both sorted halves into temporary arrays, then compare their fronts with two pointers and write the smaller value back to `arr`. On ties take from the left half first — this keeps the sort stable.", "Once one half is empty, copy the remaining values from the other half."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n log n) in the best, average and worst cases. Each split roughly halves the range, producing about `log2(n)` levels. Merging all parts at one level is O(n), so the total is O(n log n). **Space:** O(n) — the temporary arrays used during merging need O(n) extra space, plus O(log n) for the recursion stack." },
+            { "h": "Stability" },
+            { "p": "Merge sort is **stable** when the merge takes the left value first on ties, which the pseudo-code above does by comparing with `<=`. Equal values keep their original relative order." },
+            { "h": "Applications" },
+            { "list": ["Stable sorting by one field, such as marks, while preserving order among ties.", "External merge sort for files that do not fit in memory — split into chunks, sort each, and merge streams from disk.", "Combining several already sorted reports or streams into one sorted output using only the merge step."] }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/sorting/merge-sort-algorithm",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/sort-an-array/", "difficulty": "Medium" },
+            { "platform": "gfg", "url": "https://www.geeksforgeeks.org/problems/merge-sort/1", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "quick-sort",
+          "title": "Quick Sort",
+          "type": "concept",
+          "question": "An integer array arr is given. Rearrange all values in non-decreasing order by applying the Quick Sort algorithm. During every partition step, one pivot value must be selected and placed at the correct sorted position. Values smaller than or equal to the pivot are moved toward the left side, and greater values are moved toward the right side. Return the sorted array.",
+          "examples": [
+            {
+              "input": "arr = [10, 7, 8, 9, 1, 5]",
+              "output": "[1, 5, 7, 8, 9, 10]",
+              "explanation": "Pivot-based partitioning places value 5 first. Smaller values move left, greater values move right, and the same sorting process continues on both sides."
+            },
+            {
+              "input": "arr = [4]",
+              "output": "[4]",
+              "explanation": "A single value already occupies the correct sorted position, so no partition step is required."
+            }
+          ],
+          "explanation": [
+            { "h": "Intuition" },
+            { "p": "A **pivot** is chosen to split the array into two smaller parts. Values no greater than the pivot are moved to its left, while larger values stay on its right. A **boundary index** helps build the smaller-value region during the scan. After placing the pivot between the two regions, its position is fixed. The same process is then repeated on the left and right parts until every part has at most one element." },
+            { "h": "Algorithm" },
+            { "list": ["Call `solve(arr, low, high)` with `low = 0` and `high = n - 1`.", "Base case: return when `low >= high`.", "Partition: choose `pivot = arr[high]` and keep a `smallerIndex = low - 1`.", "Scan `current` from `low` to `high - 1`. If `arr[current] <= pivot`, increment `smallerIndex` and swap `arr[smallerIndex]` with `arr[current]`.", "After the scan, swap `arr[smallerIndex + 1]` with `arr[high]` — this places the pivot in its final sorted position. Return `smallerIndex + 1` as the pivot index.", "Recursively sort `arr[low..pivotIndex - 1]` and `arr[pivotIndex + 1..high]`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n log n) on average because each partition scans the active range once, and balanced partitions create about `log n` levels. **Worst case:** O(n^2) when the chosen pivot is repeatedly the smallest or largest value. **Space:** O(log n) on average for the recursion stack; O(n) in the worst case when partitions are completely unbalanced. No extra array proportional to `n` is created." },
+            { "h": "Stability" },
+            { "p": "Quick sort is **not stable** — in-place partitioning swaps values across the array, so equal values can change their relative order. The worst case can be reduced in practice by picking the pivot carefully, for example a random pivot or median-of-three." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/sorting/quick-sort-algorithm",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/sort-an-array/", "difficulty": "Medium" },
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/kth-largest-element-in-an-array/", "difficulty": "Medium" },
+            { "platform": "gfg", "url": "https://www.geeksforgeeks.org/problems/quick-sort/1", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "recursive-bubble-sort",
+          "title": "Recursive Bubble Sort",
+          "type": "concept",
+          "question": "Given an array of integers nums, arrange its elements in non-decreasing order using Recursive Bubble Sort and not any built-in sorting functions. Non-decreasing order means that each number is greater than or equal to the number before it.",
+          "examples": [
+            {
+              "input": "nums = [4, 1, 3, 2]",
+              "output": "[1, 2, 3, 4]",
+              "explanation": "In increasing order, 1 comes first, followed by 2, 3, and 4."
+            },
+            {
+              "input": "nums = [5, 4, 4, 1, 1]",
+              "output": "[1, 1, 4, 4, 5]",
+              "explanation": "Both copies of 1 come first, followed by both copies of 4. The largest number, 5, comes last. Equal numbers can sit next to each other in a sorted array."
+            }
+          ],
+          "explanation": [
+            { "h": "Intuition" },
+            { "p": "Start with a small question: for two neighbours, swap them when the left one is larger, else leave them alone. Running this rule from the left end of the array to the right end is called one **pass**. A pass always leaves the largest remaining value at the right end, because at each comparison the larger of the two values survives to be compared with the next neighbour. That turns the problem into a smaller one: after a pass of size `n`, the first `n - 1` values still need to be sorted. Recursion handles the shrinking size." },
+            { "h": "Algorithm" },
+            { "list": ["Call `bubbleSortHelper(nums, n)` with `n = nums.length`.", "Base case: if `n <= 1`, the current part is already sorted — return.", "For `i` from 0 to `n - 2`, if `nums[i] > nums[i + 1]` swap the two values. One pass now has the largest of the first `n` values at index `n - 1`.", "Recursively call `bubbleSortHelper(nums, n - 1)` so the next pass ignores the value just placed.", "When the base case returns, the full array is sorted."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n^2). The first pass makes `n - 1` comparisons, the next makes `n - 2`, and so on down to 1. **Space:** O(n) for the recursion stack — one helper call stays on the stack for each size from `n` down to 1." },
+            { "h": "Stability" },
+            { "p": "Recursive bubble sort is **stable** when the comparison uses `>` rather than `>=`, since equal neighbours are never swapped. A version that tracks whether a swap occurred in a pass can exit early once a pass finishes without any swap." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/recursion-and-backtracking/recursive-bubble-sort",
+          "links": [
+            { "platform": "gfg", "url": "https://www.geeksforgeeks.org/problems/bubble-sort/1", "difficulty": "Easy" },
             { "platform": "leetcode", "url": "https://leetcode.com/problems/sort-an-array/", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "recursive-insertion-sort",
+          "title": "Recursive Insertion Sort",
+          "type": "concept",
+          "question": "Given an array of integers nums, arrange its elements in non-decreasing order using recursive Insertion Sort. Use recursion for both sorting and inserting, without loops or built-in sorting functions.",
+          "examples": [
+            {
+              "input": "nums = [2, 4, 1]",
+              "output": "[1, 2, 4]",
+              "explanation": "The 2 and 4 are already in order. The 1 belongs before both of them, so the sorted array is [1, 2, 4]."
+            },
+            {
+              "input": "nums = [5, 2, 9, 1, 5, 6]",
+              "output": "[1, 2, 5, 5, 6, 9]",
+              "explanation": "The smallest number, 1, comes first, followed by 2. Both copies of 5 come before 6, and 9 comes last."
+            }
+          ],
+          "explanation": [
+            { "h": "Intuition" },
+            { "p": "Imagine holding the cards `2` and `4` in sorted order. Someone hands you a `1`. You already know that 2 and 4 are in the right order relative to each other — you only need to make room for the new card. Shift 4 one place right, shift 2 one place right, and put 1 in the space at the front. That is **insertion**: once the first few values are sorted, one more value can join them without re-sorting the earlier ones." },
+            { "p": "To sort `[2, 4, 1]` recursively, first ask for the first two values to be sorted. To sort those two, first ask for the first value to be sorted. A single value is already sorted — that is the **base case**. Each returning call then inserts the next waiting value into the growing sorted prefix." },
+            { "h": "Algorithm" },
+            { "list": ["Call `sortFirst(nums, n)` with `n = nums.length`.", "Base case: if `n <= 1`, return — the prefix is already sorted.", "Recurse on `sortFirst(nums, n - 1)` so the first `n - 1` values become sorted.", "Save the value at index `n - 1` in `last`. Call `insert(nums, n - 2, last)` to place it inside the sorted prefix.", "In `insert(nums, j, last)`: if `j < 0` or `nums[j] <= last`, write `last` at index `j + 1` and return.", "Otherwise copy `nums[j]` into `nums[j + 1]` and recurse with `insert(nums, j - 1, last)`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n^2) in the worst case. The total number of shifts is `1 + 2 + ... + (n - 1) = n(n - 1) / 2`. **Best case:** O(n) when no shifts are needed. **Space:** O(n) for the recursive call stack." },
+            { "h": "Stability" },
+            { "p": "Recursive insertion sort is **stable**. The insert step stops when `nums[j] <= last`, so an incoming value is placed **after** an equal value already in the sorted prefix. Equal values keep their original relative order." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/recursion-and-backtracking/recursive-insertion-sort",
+          "links": [
+            { "platform": "gfg", "url": "https://www.geeksforgeeks.org/problems/insertion-sort/1", "difficulty": "Easy" },
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/insertion-sort-list/", "difficulty": "Medium" }
           ]
         }
       ]
