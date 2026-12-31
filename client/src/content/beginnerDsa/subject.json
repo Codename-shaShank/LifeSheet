@@ -1,0 +1,9 @@
+{
+  "id": "beginner-dsa",
+  "title": "Complete DSA Beginner",
+  "description": "A beginner-to-interview-ready walk through Striver's A2Z path: each topic has the problem, example test cases, a copy-paste prompt you can hand to your own LLM for an explanation in the language of your choice, Striver's own explanation of the approach, and LeetCode / GFG practice links.",
+  "attribution": {
+    "source": "Striver A2Z DSA Sheet",
+    "url": "https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2"
+  }
+}

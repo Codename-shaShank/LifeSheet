@@ -1,23 +1,37 @@
-// Beginner DSA (Striver A2Z) loader. Content lives in src/content/beginnerDsa/beginner-dsa.json.
+// Beginner DSA (Striver A2Z) loader. Each step lives in its own file under
+// src/content/beginnerDsa/steps/step-NN-<slug>.json, so one session can add Step 3 while another
+// adds Step 4 without touching the same file. Filenames sort naturally (step-01-..., step-02-...).
 // Progress is stored like Core CS topics, under the key "dsa-beg-<slug>", so no server change is needed.
 
-import raw from '../content/beginnerDsa/beginner-dsa.json';
+import subject from '../content/beginnerDsa/subject.json';
+
+const stepModules = import.meta.glob('../content/beginnerDsa/steps/*.json', {
+  eager: true,
+  import: 'default',
+});
 
 export const TOPIC_PREFIX = 'dsa-beg-';
 export const topicKey = (slug) => `${TOPIC_PREFIX}${slug}`;
 export const isBeginnerDsaKey = (key) => key.startsWith(TOPIC_PREFIX);
 
-function prepare(data) {
-  const steps = data.steps.map((s) => ({
-    ...s,
-    sections: s.sections.map((sec) => ({
-      ...sec,
-      items: sec.items.map((item) => ({ ...item, key: topicKey(item.slug), stepTitle: s.title, lecTitle: sec.title })),
-    })),
-  }));
+function prepare() {
+  const steps = Object.entries(stepModules)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, data]) => ({
+      ...data,
+      sections: data.sections.map((sec) => ({
+        ...sec,
+        items: sec.items.map((item) => ({
+          ...item,
+          key: topicKey(item.slug),
+          stepTitle: data.title,
+          lecTitle: sec.title,
+        })),
+      })),
+    }));
   const topics = steps.flatMap((s) => s.sections.flatMap((sec) => sec.items));
   return {
-    ...data,
+    ...subject,
     steps,
     topics,
     bySlug: new Map(topics.map((t, i) => [t.slug, i])),
@@ -27,7 +41,7 @@ function prepare(data) {
 
 let cached;
 export function loadBeginnerDsa() {
-  if (!cached) cached = prepare(raw);
+  if (!cached) cached = prepare();
   return cached;
 }
 
