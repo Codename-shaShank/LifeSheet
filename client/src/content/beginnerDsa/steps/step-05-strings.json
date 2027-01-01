@@ -1,0 +1,192 @@
+{
+  "step": "5",
+  "stepSlug": "strings",
+  "title": "Strings (Basic and Medium)",
+  "sections": [
+    {
+      "lec": "1",
+      "title": "Parentheses",
+      "items": [
+        {
+          "slug": "remove-outermost-parentheses",
+          "title": "Remove Outermost Parentheses",
+          "type": "practice",
+          "label": "Core",
+          "question": "Given a valid parentheses string s, divide it into its primitive valid parentheses substrings. A primitive substring is a non-empty valid parentheses string that cannot be divided into smaller non-empty valid parentheses substrings. Remove the outermost opening and closing parentheses from each primitive substring and combine the remaining parts in their original order.",
+          "examples": [
+            { "input": "s = \"((()))\"", "output": "\"(())\"", "explanation": "The input is a single primitive; stripping the outermost pair yields (())." },
+            { "input": "s = \"()(()())(())\"", "output": "\"()()()\"", "explanation": "Primitives: () + (()()) + (()) → after removing outers: \"\" + ()() + () = ()()()." }
+          ],
+          "explanation": [
+            { "h": "Intuition" },
+            { "p": "Every primitive begins at depth 0. A character belongs to an **outer pair** exactly when the current nesting depth is 0 just before its effect. Track depth with a counter: the outermost `(` is the one that takes depth from 0 to 1, and the outermost `)` is the one that takes depth back to 0." },
+            { "h": "Algorithm" },
+            { "list": ["Keep `result = \"\"` and `depth = 0`.", "For each character `c`:", "If `c == '('`: if `depth > 0`, append `c`; then `depth++`.", "Else (`c == ')'`): `depth--`; if `depth > 0`, append `c`.", "Return `result`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N). **Space:** O(1) beyond the output — no stack needed." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/stacks-and-queues/remove-outermost-parentheses",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/remove-outermost-parentheses/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "maximum-nesting-depth-of-parentheses",
+          "title": "Maximum Nesting Depth of the Parentheses",
+          "type": "practice",
+          "label": "Core",
+          "question": "Given a valid parentheses string s, return its maximum nesting depth. The depth at any point is the number of opening parentheses that have yet to be closed. Digits and arithmetic operators have no effect on the depth.",
+          "examples": [
+            { "input": "s = \"(1+(2*3)+((8)/4))+1\"", "output": "3", "explanation": "At 8, three pairs are open: two inside ((8)/4) and the outer pair around the whole expression." },
+            { "input": "s = \"(1)+((2))+(((3)))\"", "output": "3", "explanation": "The deepest group nests 3 levels." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Stack" },
+            { "p": "Push `(` onto a stack and pop on `)`. The maximum stack size seen during the scan is the answer. **Time:** O(N). **Space:** O(D)." },
+            { "h": "Optimal: Counter" },
+            { "p": "The stack only ever holds `(`, so its size is just a counter. Track `depth`, incrementing on `(` and decrementing on `)`; keep the maximum." },
+            { "h": "Algorithm" },
+            { "list": ["`depth = 0`, `maxDepth = 0`.", "For each character `c`:", "If `c == '('`: `depth++`; `maxDepth = max(maxDepth, depth)`.", "Else if `c == ')'`: `depth--`.", "Return `maxDepth`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/stacks-and-queues/maximum-nesting-depth-of-parentheses-stack-and-counter",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/maximum-nesting-depth-of-the-parentheses/", "difficulty": "Easy" }
+          ]
+        }
+      ]
+    },
+    {
+      "lec": "2",
+      "title": "String Conversions",
+      "items": [
+        {
+          "slug": "roman-to-integer",
+          "title": "Roman to Integer",
+          "type": "practice",
+          "label": "Basic",
+          "question": "Given a string s representing a Roman numeral, convert it into its corresponding integer value. Symbols map as I=1, V=5, X=10, L=50, C=100, D=500, M=1000. Roman numerals are written from larger to smaller in general, but a smaller symbol placed before a larger symbol represents subtraction (IV=4, IX=9, XL=40, XC=90, CD=400, CM=900).",
+          "examples": [
+            { "input": "s = \"XLII\"", "output": "42", "explanation": "XL = 40, II = 2 → 42." },
+            { "input": "s = \"MCMXCIV\"", "output": "1994", "explanation": "M + CM + XC + IV = 1000 + 900 + 90 + 4 = 1994." }
+          ],
+          "explanation": [
+            { "h": "Intuition" },
+            { "p": "Walk the string once. For each symbol, compare its value with the **next** symbol. If the current value is strictly less than the next, it is being subtracted (like `IV`); otherwise it is being added." },
+            { "h": "Algorithm" },
+            { "list": ["Build a map `{'I':1,'V':5,'X':10,'L':50,'C':100,'D':500,'M':1000}`.", "`result = 0`.", "For `i` from 0 to `n - 1`: let `cur = map[s[i]]`.", "If `i + 1 < n && cur < map[s[i + 1]]`, subtract: `result -= cur`.", "Else add: `result += cur`.", "Return `result`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N). **Space:** O(1) (constant-size map)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/strings/roman-to-integer",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/roman-to-integer/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "string-to-integer-atoi",
+          "title": "String to Integer (atoi)",
+          "type": "practice",
+          "label": "Core",
+          "question": "Implement myAtoi(s) to convert a string into a 32-bit signed integer. Skip leading spaces. Read one optional sign ('+' or '-'; absent means positive). Read consecutive digits until a non-digit or the string ends. Ignore leading zeros. If no digits are found, return 0. Clamp to [-2^31, 2^31 - 1].",
+          "examples": [
+            { "input": "s = \"   -12345\"", "output": "-12345", "explanation": "Skip spaces; record '-'; read 12345; apply sign." },
+            { "input": "s = \"4193 with words\"", "output": "4193", "explanation": "Read digits until the space; stop and return 4193." }
+          ],
+          "explanation": [
+            { "h": "Approach: Single Pass with Explicit States" },
+            { "p": "Three phases: (1) skip leading spaces, (2) read at most one optional sign, (3) read digits and build the result as `result = result * 10 + (c - '0')`. After each multiply-add, check against INT_MIN / INT_MAX and clamp immediately to avoid overflow." },
+            { "h": "Algorithm" },
+            { "list": ["`i = 0`; skip while `s[i] == ' '`.", "`sign = +1`; if `s[i] == '+'` or `'-'`, set `sign` and `i++`.", "`result = 0`.", "While `i < n && isDigit(s[i])`: `result = result * 10 + (s[i] - '0')`.", "If `sign * result` exceeds INT_MAX, return INT_MAX.", "If `sign * result` below INT_MIN, return INT_MIN.", "`i++`.", "Return `sign * result`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N). **Space:** O(1). Use a 64-bit accumulator before the clamp check." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/strings/string-to-integer-atoi",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/string-to-integer-atoi/", "difficulty": "Medium" }
+          ]
+        }
+      ]
+    },
+    {
+      "lec": "3",
+      "title": "Substring Problems",
+      "items": [
+        {
+          "slug": "count-number-of-substrings",
+          "title": "Count Number of Substrings",
+          "type": "practice",
+          "label": "Pro",
+          "question": "Given a string s containing only lowercase letters from 'a' to 'j', count and return the number of non-empty substrings in which at most one distinct letter appears an odd number of times. Identical substrings at different positions count separately.",
+          "examples": [
+            { "input": "s = \"aba\"", "output": "4", "explanation": "All three single chars are valid; \"aba\" has 'a' twice and 'b' once, which is also valid." },
+            { "input": "s = \"aabb\"", "output": "9", "explanation": "Only \"ab\" (the middle pair) is invalid — both letters appear once. The other nine substrings are valid." }
+          ],
+          "explanation": [
+            { "h": "Intuition" },
+            { "p": "A substring is valid when **at most one** letter has an odd count. Only the parity (odd/even) of each count matters, and with 10 possible letters (`a`–`j`) those parities fit in a 10-bit **mask**. Adding a letter toggles its bit. A mask is valid when it has 0 or 1 bits set." },
+            { "h": "Brute Force: Per-Start Mask" },
+            { "p": "Fix a start; walk the end rightward, flipping the bit of the new letter; count when the mask has `popcount <= 1`. **Time:** O(N^2). **Space:** O(1)." },
+            { "h": "Optimal: Prefix Masks + Hash Map" },
+            { "p": "Let `mask[i]` = parity mask after the first `i` characters. A substring `s[l..r]` has mask `mask[r + 1] XOR mask[l]`. It is valid when that XOR has `popcount <= 1`. For each prefix mask, count how many earlier prefix masks differ from it in 0 or 1 bits — use a hash map of mask frequencies and check 11 candidates (mask itself plus the mask with each of the 10 bits flipped)." },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N × 11) = O(N). **Space:** O(N) for the map." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/strings/count-number-of-substrings",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/number-of-wonderful-substrings/", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "longest-palindromic-substring",
+          "title": "Longest Palindromic Substring",
+          "type": "practice",
+          "label": "Core",
+          "question": "Given a string s, return its longest palindromic substring. A substring is a contiguous part of the string, and a palindrome reads the same forward and backward. If several palindromic substrings share the maximum length, return any one of them.",
+          "examples": [
+            { "input": "s = \"babad\"", "output": "\"bab\" or \"aba\"", "explanation": "Both are palindromes of length 3." },
+            { "input": "s = \"cbbd\"", "output": "\"bb\"", "explanation": "Length 2; expanding further hits c and d which differ." }
+          ],
+          "explanation": [
+            { "h": "Intuition: Expand Around Center" },
+            { "p": "Every palindrome has a **center**. An odd-length palindrome is centered on a single character; an even-length palindrome is centered between two characters. There are `2n - 1` possible centers. For each, expand outward while the two sides match; keep the longest run." },
+            { "h": "Algorithm" },
+            { "list": ["Helper `expand(left, right)`: while `left >= 0 && right < n && s[left] == s[right]`, `left--; right++;`. Return `(left + 1, right - left - 1)`.", "`bestStart = 0`, `bestLen = 0`.", "For `i` from 0 to `n - 1`: take `expand(i, i)` (odd) and `expand(i, i + 1)` (even).", "If either is longer than `bestLen`, update `bestStart` and `bestLen`.", "Return `s.substring(bestStart, bestStart + bestLen)`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N^2). **Space:** O(1). Manacher's algorithm can do O(N) but is not needed at this level." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/longest-palindromic-substring",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/longest-palindromic-substring/", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "sum-of-beauty-of-all-substrings",
+          "title": "Sum of Beauty of All Substrings",
+          "type": "practice",
+          "label": "Core",
+          "question": "Given a string s containing lowercase English letters, return the sum of the beauty values of all its non-empty substrings. The beauty of a substring is the difference between the highest and lowest frequencies among the letters that appear in it (letters with frequency 0 are ignored). Identical substrings at different positions count separately.",
+          "examples": [
+            { "input": "s = \"xyx\"", "output": "1", "explanation": "Only \"xyx\" has non-zero beauty: 2 - 1 = 1; the shorter substrings each have beauty 0." },
+            { "input": "s = \"aabcbaa\"", "output": "17", "explanation": "Sum of beauties across all starts: 8 + 4 + 3 + 1 + 1 + 0 + 0 = 17." }
+          ],
+          "explanation": [
+            { "h": "Brute Force" },
+            { "p": "For each start `i`, for each end `j`, rebuild the 26-letter frequency array from scratch and take `max - min` over positive counts. **Time:** O(N^3). **Space:** O(1) (fixed 26)." },
+            { "h": "Optimal: Incremental Frequency" },
+            { "p": "Fix `i` and let `j` grow. Keep the 26-letter frequency array across the inner loop and just increment the count of the new character at `s[j]`. Compute beauty (`max − min` over positive counts) in O(26) at each step and add to the total." },
+            { "h": "Algorithm" },
+            { "list": ["`total = 0`.", "For `i` from 0 to `n - 1`: reset `freq[26] = {0}`.", "For `j` from `i` to `n - 1`: `freq[s[j] - 'a']++`.", "Scan `freq` to find `maxFreq` and `minFreq` among positive values.", "`total += maxFreq - minFreq`.", "Return `total`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(N^2 × 26) = O(N^2). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/strings/sum-of-beauty-of-all-substrings",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/sum-of-beauty-of-all-substrings/", "difficulty": "Medium" }
+          ]
+        }
+      ]
+    }
+  ]
+}
