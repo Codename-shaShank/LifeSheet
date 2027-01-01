@@ -1,0 +1,1643 @@
+{
+  "step": "1",
+  "stepSlug": "basics",
+  "title": "Learn the basics",
+  "sections": [
+    {
+      "lec": "1",
+      "title": "Fundamentals of Programming",
+      "items": [
+        {
+          "slug": "breaking-the-myth",
+          "title": "Breaking the Myth: DSA Is Language-Independent",
+          "type": "concept",
+          "question": "Understand why data structures and algorithms are about concepts, patterns, and problem solving — and why the core reasoning transfers across C++, Java, Python and other languages even though their syntax differs.",
+          "examples": [],
+          "explanation": [
+            { "h": "Logic comes before syntax" },
+            { "p": "Solving a problem means understanding what is required and deciding which steps produce the answer. Programming syntax tells you how to write those steps in a particular language. Knowing a language's keywords does not automatically give you a solution — it is like knowing words without knowing what you want to say." },
+            { "h": "Pseudocode expresses the idea" },
+            { "p": "Pseudocode describes an algorithm using readable, structured instructions without requiring a specific language's grammar. For example, deciding whether `N` is even or odd is just checking whether `N MOD 2 = 0`. C++, Java and Python use different syntax for that one check, but the decision is the same. Learn to reason about the problem, then use a language to make the solution executable." },
+            { "h": "What \"language-independent\" really means" },
+            { "p": "Languages do differ in their syntax, libraries and execution behavior. Language-independent means the **underlying ideas** transfer, not that every implementation is identical." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/breaking-the-myth-dsa-is-language-independent",
+          "links": []
+        },
+        {
+          "slug": "programming-and-computers",
+          "title": "Programming and What Are Computers?",
+          "type": "concept",
+          "question": "Understand what a computer is, what a program is, and how clear, ordered instructions let a machine produce the expected result — the foundation for everything else in this course.",
+          "examples": [],
+          "explanation": [
+            { "h": "Programming means ordered instructions" },
+            { "p": "A computer performs work by following instructions. If the instructions are clear and arranged in the correct order, it produces the expected result. If they are incomplete, incorrect or in the wrong sequence, the result changes. **Programming is the process of creating clear, ordered instructions that tell a computer what to do.**" },
+            { "h": "What a computer is" },
+            { "p": "A computer is a machine that executes instructions — performing calculations, comparing values, storing information, displaying output and communicating with other systems. Its strength is **speed and consistency**: it does not guess missing details." },
+            { "h": "Takeaway" },
+            { "p": "A program gives a computer a sequence of instructions: take input, process it, make a decision if needed, produce output. Programming is not only about writing code — it is about thinking carefully, breaking a task into steps and expressing those steps in a way a computer can follow." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/programming-and-computers",
+          "links": []
+        },
+        {
+          "slug": "how-to-think-like-a-programmer",
+          "title": "How to Think Like a Programmer",
+          "type": "concept",
+          "question": "Learn the habit a programmer uses before writing code: understand the requirement, identify input and output, plan the steps, test the logic, and only then express it in a language.",
+          "examples": [],
+          "explanation": [
+            { "h": "Syntax does not create the solution" },
+            { "p": "Knowing `if`, `else`, `for` and `while` is not the same as knowing how to solve a task. Syntax helps you **express** a solution; logical thinking helps you **design** it. The habit to build: Understand the problem → design the logic → test the logic → write the code. If testing reveals a hole, return to the requirement and improve the solution." },
+            { "h": "Start with input and output" },
+            { "p": "Every programming problem has information given to it and a result expected from it. **Input** is what's given; **output** is what must be produced. For \"compare two numbers and report which is larger, or that they are equal\", the input is two numbers and the output is the larger one or an equal message. Once these are clear, the problem is easier to reason about." },
+            { "h": "Takeaway" },
+            { "p": "Programmers do not jump into code. They understand the requirement, name the input and output, write pseudocode or a flowchart, dry-run it on examples, and only then translate into a language. This habit makes programming less about guessing and more about reasoning." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/how-to-think-like-a-programmer",
+          "links": []
+        },
+        {
+          "slug": "flowcharts-and-pseudocode",
+          "title": "Flowcharts and Pseudocode",
+          "type": "concept",
+          "question": "Learn two beginner-friendly tools for designing and checking logic before coding: flowcharts (a diagram of steps, decisions and loops) and pseudocode (structured language without specific syntax).",
+          "examples": [],
+          "explanation": [
+            { "h": "Why flowcharts help" },
+            { "p": "A flowchart shows the steps, decisions and repeated actions in a process. It makes missing details visible — wrong-attempt limits, invalid amounts, missing cash in an ATM — before any code is written. A good flowchart shows where the process starts and ends, inputs, outputs, calculations, which conditions decide the path, and what stops the repetition." },
+            { "h": "Why pseudocode helps" },
+            { "p": "Pseudocode writes the same logic in simple structured language without worrying about C++, Java or Python syntax. The planning path becomes: **Problem → Algorithm → Flowchart → Pseudocode → Program**. Not every small problem needs all stages, but whenever there are decisions, loops or multiple paths, flowcharts and pseudocode make mistakes easier to find before writing code." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/flowcharts-and-pseudocode",
+          "links": []
+        },
+        {
+          "slug": "flowchart-problem-solving",
+          "title": "Flowchart Problem-Solving",
+          "type": "concept",
+          "question": "Use flowcharts and pseudocode to attack real problems — validate inputs, structure decisions, handle edge cases — before writing a single line of code.",
+          "examples": [],
+          "explanation": [
+            { "h": "The problem-solving cycle" },
+            { "p": "A programming language can express a solution but cannot fix unclear thinking. Before coding, follow: **Understand → Model → Draw → Dry-run → Challenge → Write pseudocode**. First understand what the problem asks, what inputs are given, what output is required, which conditions create different paths, which actions repeat, and which boundaries matter." },
+            { "h": "Worked example: student result" },
+            { "p": "\"Read marks in three subjects (0–100). Display `Invalid marks` if any input is out of range. Otherwise, display the average and report `Pass` only when every subject has at least 40 marks.\" This problem has two concerns: **validation** (are the marks allowed?) and **result logic** (does the student pass?). Validation comes first — invalid input should stop the computation. Then compute the average and apply the pass rule. Breaking a problem into independent concerns like this is the heart of flowchart problem-solving." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/flowchart-problem-solving",
+          "links": []
+        },
+        {
+          "slug": "dry-runs-edge-cases-debugging",
+          "title": "Dry Runs, Edge Cases and Debugging",
+          "type": "concept",
+          "question": "A program may run without being correct. Learn how to dry-run code mentally, hunt for edge cases, and debug systematically instead of changing code randomly and hoping the problem disappears.",
+          "examples": [],
+          "explanation": [
+            { "h": "What is a dry run?" },
+            { "p": "A dry run is the **manual** execution of an algorithm on selected input — on paper or mentally, not on the computer. It answers: which instruction runs next, what are the current values, is the condition true or false, which branch is taken, does the loop run again, what is finally displayed? Especially useful for loops, counters, accumulators and boundary cases." },
+            { "h": "Debug at the first mismatch" },
+            { "p": "A bug is a defect causing incorrect behaviour. Debugging follows: **Reproduce → Predict → Trace → Find the first mismatch → Fix → Retest**. Beginners often say \"the computer is giving the wrong answer\" — but the computer is just following instructions. The real question is: at which step did the actual logic first diverge from the intended logic? Fix that first mismatch, not the last symptom." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/dry-runs-edge-cases-and-debugging",
+          "links": []
+        },
+        {
+          "slug": "programming-languages-and-choosing-a-path",
+          "title": "Programming Languages and Choosing a Path",
+          "type": "concept",
+          "question": "Learn what a programming language actually provides (vocabulary, syntax, semantics, data types, control flow) and how to pick one for DSA without getting stuck in a language-vs-language debate.",
+          "examples": [],
+          "explanation": [
+            { "h": "The ordering matters" },
+            { "p": "The correct order is **Problem → Algorithm → Pseudocode/Flowchart → Program**. A language gives logic a precise form; it does not replace logic. If the algorithm is wrong, writing it in C++, Java or Python will not make it correct." },
+            { "h": "What a language provides" },
+            { "p": "A programming language is a formal system for writing instructions and data in a form that can be processed via a compiler, interpreter or runtime. It supplies **vocabulary** (keywords), **syntax** (rules), **semantics** (meaning), **data representation** (numbers, text, booleans, collections), **control flow** (sequence, conditions, loops, function calls) and **abstraction tools** (named reusable behaviour)." },
+            { "h": "Syntax vs. correctness" },
+            { "p": "`IF age >= 18 DISPLAY \"Eligible\"` is syntactically valid. Writing `age > 18` by mistake is still valid syntax — but it wrongly excludes age 18. Correctness asks a different question: does the logic satisfy the requirement?" }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/programming-languages-and-choosing-a-path",
+          "links": []
+        }
+      ]
+    },
+    {
+      "lec": "2",
+      "title": "Language Basics",
+      "items": [
+        {
+          "slug": "learn-cpp",
+          "title": "Learn C++",
+          "type": "concept",
+          "question": "A beginner-friendly tour of C++: syntax, variables, data types, input/output, operators, conditions, loops, functions, arrays and strings — enough to start writing DSA solutions in C++.",
+          "examples": [],
+          "explanation": [
+            { "h": "Why C++ for DSA" },
+            { "p": "C++ is the most common language in competitive programming and interview prep. It is statically typed, compiled, and ships with a powerful standard library (STL) that provides ready-made data structures and algorithms used throughout this sheet." },
+            { "h": "What this article covers" },
+            { "p": "Setting up a compiler, the structure of a C++ program, `cin`/`cout` for I/O, primitive types (`int`, `double`, `char`, `bool`), arithmetic and logical operators, `if`/`else`, `for`/`while`/`do-while` loops, functions with parameters and return values, static and dynamic arrays, and `std::string`. Once these are clear, every later problem in the sheet can be implemented in C++." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/programming-languages/cpp-tutorial-for-beginners",
+          "links": []
+        },
+        {
+          "slug": "learn-java",
+          "title": "Learn Java",
+          "type": "concept",
+          "question": "A beginner-friendly tour of Java: syntax, data types, input/output with Scanner, operators, conditions, loops, functions, arrays, Strings and basic classes — enough to start writing DSA solutions in Java.",
+          "examples": [],
+          "explanation": [
+            { "h": "Why Java for DSA" },
+            { "p": "Java is widely used in companies and in interview prep. It is statically typed, object-oriented and ships with the Collections framework, which supplies ready-made data structures (lists, maps, sets, queues) used across this sheet." },
+            { "h": "What this article covers" },
+            { "p": "Installing the JDK, structure of a Java program with `public class Main` and `public static void main`, `Scanner` for input, `System.out.println` for output, primitive types (`int`, `long`, `double`, `char`, `boolean`), operators, `if`/`else`, `for`/`while`/`do-while`, methods, static and dynamic arrays (`int[]`, `ArrayList`), and the `String` class." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/programming-languages/java-tutorial-for-beginners",
+          "links": []
+        },
+        {
+          "slug": "learn-python",
+          "title": "Learn Python",
+          "type": "concept",
+          "question": "A beginner-friendly tour of Python: variables, data types, input/output, operators, conditions, loops, functions, lists, tuples, dicts and strings — enough to start writing DSA solutions in Python.",
+          "examples": [],
+          "explanation": [
+            { "h": "Why Python for DSA" },
+            { "p": "Python has concise syntax and powerful built-in data structures (list, dict, set, tuple). It is interpreted and dynamically typed — great for learning and rapid prototyping, though usually slower than C++/Java in tight loops." },
+            { "h": "What this article covers" },
+            { "p": "Installing Python, `input()`/`print()` for I/O, dynamic typing (`int`, `float`, `str`, `bool`), arithmetic and logical operators, `if`/`elif`/`else`, `for` and `while` loops with `range`, defining functions with `def`, list / tuple / set / dict operations, string methods, and the standard library modules commonly used for DSA." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/programming-languages/python-tutorial-for-beginners",
+          "links": []
+        }
+      ]
+    },
+    {
+      "lec": "3",
+      "title": "Logic Building (Patterns)",
+      "items": [
+        {
+          "slug": "patterns-logic-easy-medium",
+          "title": "Patterns: Logic Building (Easy and Medium)",
+          "type": "concept",
+          "question": "Learn the pattern-printing technique: find the rule in every row and column, then use nested loops to produce the shape. This article walks through easy and medium star and number patterns.",
+          "examples": [],
+          "explanation": [
+            { "h": "What a pattern is" },
+            { "p": "A pattern is an arrangement that follows a **rule**. Some patterns repeat (like alternating tiles); others grow (like chairs arranged 1, 2, 3, … per row). In a programming pattern, the chairs become stars on a screen and the input `n` tells the program how many rows to print. Finding a rule that works beyond one example is the first step in pattern logic building." },
+            { "h": "Why pattern problems matter" },
+            { "p": "Pattern problems make a program's decisions visible. They force you to answer two questions that show up everywhere in programming: **How many times should an action repeat?** and **What should happen each time?** Each row typically maps to an outer loop; each character inside a row maps to an inner loop whose bound depends on the row index." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/dsa-learning-resources/patterns-logic-building-for-beginners-with-easy-and-medium-problems",
+          "links": []
+        },
+        {
+          "slug": "patterns-logic-hard",
+          "title": "Patterns: Logic Building (Hard)",
+          "type": "concept",
+          "question": "Hard patterns combine several rules per row — a left group, a middle gap, and a right group, for example. Learn how to decompose a shape into parts and track differences between neighbouring rows.",
+          "examples": [],
+          "explanation": [
+            { "h": "Breaking a row into parts" },
+            { "p": "Hard patterns teach how to split one row into independent parts. A hollow diamond row can be seen as: *left stars* + *middle spaces* + *right stars*. As the row index moves, each part follows its own rule — in the top half, each new row loses one star from each side, so the gap grows by two. The bottom half mirrors the top." },
+            { "h": "Compare neighbouring rows" },
+            { "p": "Looking at the whole shape at once is confusing. Comparing the current row with the previous one makes changes obvious: \"this row has one fewer star on each side, and two more spaces in the middle\". This per-row delta turns into a clean set of inner loops." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/dsa-learning-resources/patterns-logic-building-for-beginners-with-hard-problems",
+          "links": []
+        }
+      ]
+    },
+    {
+      "lec": "4",
+      "title": "Patterns",
+      "items": [
+        {
+          "slug": "pattern-1",
+          "title": "Pattern 1 — Square of Stars",
+          "type": "practice",
+          "question": "Given an integer n, print a square pattern of stars (*) with exactly n rows and exactly n stars in every row. Print the stars without spaces between them, and place each row on a new line.",
+          "examples": [
+            { "input": "n = 4", "output": "A 4×4 grid of stars (4 rows, 4 stars each)", "explanation": "The pattern has 4 rows, with 4 stars in each row, forming a square." },
+            { "input": "n = 2", "output": "A 2×2 grid of stars", "explanation": "Two rows with two stars in each row." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Think about one row first: printing `*` `n` times on the same line creates a row of `n` stars. The whole pattern needs `n` such rows, so a loop inside a loop handles both tasks. The outer loop controls rows; the inner loop prints the row's `n` stars. Both loops run from 0 to `n - 1`." },
+            { "h": "Algorithm" },
+            { "list": ["Outer loop: `for i from 0 to n - 1` — one iteration per row.", "Inner loop: `for j from 0 to n - 1` — print `*`.", "After the inner loop, print a newline so the next row starts on a new line."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²) — `n` rows × `n` stars. **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-1",
+          "links": []
+        },
+        {
+          "slug": "pattern-2",
+          "title": "Pattern 2 — Right-Angled Star Triangle",
+          "type": "practice",
+          "question": "Given an integer n, print a right-angled triangle of stars where the i-th row (1-indexed) has i stars. No leading spaces; each row on its own line.",
+          "examples": [
+            { "input": "n = 4", "output": "Row 1: *, Row 2: **, Row 3: ***, Row 4: ****", "explanation": "Row i has i stars." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Outer loop controls rows. The inner loop prints as many stars as the current row index. So row `i` (counting from 1) has `i` stars." },
+            { "h": "Algorithm" },
+            { "list": ["For `i` from 1 to `n`:", "For `j` from 1 to `i`, print `*`.", "Print newline after inner loop."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²) — total stars = `1 + 2 + … + n`. **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-2",
+          "links": []
+        },
+        {
+          "slug": "pattern-3",
+          "title": "Pattern 3 — Number Triangle",
+          "type": "practice",
+          "question": "Given an integer n, print a right-angled triangle of numbers where the i-th row (1-indexed) contains the numbers 1, 2, …, i separated by spaces.",
+          "examples": [
+            { "input": "n = 4", "output": "Row 1: 1, Row 2: 1 2, Row 3: 1 2 3, Row 4: 1 2 3 4", "explanation": "Row i prints 1..i." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Same two-loop structure as Pattern 2, but the inner loop prints `j` instead of `*`." },
+            { "h": "Algorithm" },
+            { "list": ["For `i` from 1 to `n`:", "For `j` from 1 to `i`, print `j`.", "Print newline after inner loop."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-3",
+          "links": []
+        },
+        {
+          "slug": "pattern-4",
+          "title": "Pattern 4 — Repeated Number Triangle",
+          "type": "practice",
+          "question": "Given an integer n, print a right-angled triangle where the i-th row contains the number i repeated i times (e.g. row 3 is `3 3 3`).",
+          "examples": [
+            { "input": "n = 4", "output": "Row 1: 1, Row 2: 2 2, Row 3: 3 3 3, Row 4: 4 4 4 4", "explanation": "Row i prints i exactly i times." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Same two-loop structure; the inner loop prints `i` instead of `j`." },
+            { "h": "Algorithm" },
+            { "list": ["For `i` from 1 to `n`:", "For `j` from 1 to `i`, print `i`.", "Print newline."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-4",
+          "links": []
+        },
+        {
+          "slug": "pattern-5",
+          "title": "Pattern 5 — Inverted Star Triangle",
+          "type": "practice",
+          "question": "Given an integer n, print an inverted right-angled triangle of stars where row 1 has n stars, row 2 has n - 1 stars, and so on down to row n with 1 star.",
+          "examples": [
+            { "input": "n = 4", "output": "Row 1: ****, Row 2: ***, Row 3: **, Row 4: *", "explanation": "Row count decreases by one each line." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Reverse of Pattern 2. The outer loop can go either way; the inner loop prints `n - i` stars (if `i` starts from 0) or `n - i + 1` stars (if `i` starts from 1)." },
+            { "h": "Algorithm" },
+            { "list": ["For `i` from 1 to `n`:", "For `j` from 1 to `n - i + 1`, print `*`.", "Print newline."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-5",
+          "links": []
+        },
+        {
+          "slug": "pattern-6",
+          "title": "Pattern 6 — Inverted Number Triangle",
+          "type": "practice",
+          "question": "Given an integer n, print an inverted number triangle where row 1 contains 1 2 3 … n, row 2 contains 1 2 3 … (n - 1), and so on down to row n with just 1.",
+          "examples": [
+            { "input": "n = 4", "output": "Row 1: 1 2 3 4, Row 2: 1 2 3, Row 3: 1 2, Row 4: 1", "explanation": "Each row prints one fewer number than the previous." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Same inverted structure as Pattern 5, but print `j` (the running index) instead of `*`." },
+            { "h": "Algorithm" },
+            { "list": ["For `i` from 1 to `n`:", "For `j` from 1 to `n - i + 1`, print `j`.", "Print newline."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-6",
+          "links": []
+        },
+        {
+          "slug": "pattern-7",
+          "title": "Pattern 7 — Star Pyramid",
+          "type": "practice",
+          "question": "Given an integer n, print a centre-aligned star pyramid. Row i (1-indexed) has 2*i - 1 stars with (n - i) leading spaces so that each row is centred in an n-wide grid.",
+          "examples": [
+            { "input": "n = 4", "output": "   *\n  ***\n *****\n*******", "explanation": "Each row has 2*i - 1 stars, padded with n - i leading spaces." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Each row has three parts: leading spaces, stars, and a newline. For row `i`: print `n - i` spaces, then `2 * i - 1` stars." },
+            { "h": "Algorithm" },
+            { "list": ["For `i` from 1 to `n`:", "Print `n - i` spaces.", "Print `2 * i - 1` stars.", "Print newline."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-7",
+          "links": []
+        },
+        {
+          "slug": "pattern-8",
+          "title": "Pattern 8 — Inverted Star Pyramid",
+          "type": "practice",
+          "question": "Given an integer n, print an inverted star pyramid. Row 1 has 2*n - 1 stars at the top; each next row loses two stars (one from each side) so that the base reaches a single centred star.",
+          "examples": [
+            { "input": "n = 4", "output": "*******\n *****\n  ***\n   *", "explanation": "Row i has n - i leading spaces and 2*(n - i) + 1 stars." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Mirror of Pattern 7. For row `i` (from 1 to `n`): print `i - 1` leading spaces, then `2 * (n - i) + 1` stars." },
+            { "h": "Algorithm" },
+            { "list": ["For `i` from 1 to `n`:", "Print `i - 1` spaces.", "Print `2 * (n - i) + 1` stars.", "Print newline."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-8",
+          "links": []
+        },
+        {
+          "slug": "pattern-9",
+          "title": "Pattern 9 — Diamond of Stars",
+          "type": "practice",
+          "question": "Given an integer n, print a diamond of stars: a pyramid of n rows followed directly by an inverted pyramid of n rows.",
+          "examples": [
+            { "input": "n = 3", "output": "  *\n ***\n*****\n*****\n ***\n  *", "explanation": "Pyramid (Pattern 7) then inverted pyramid (Pattern 8), both centred." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Print the pyramid of Pattern 7 for `n` rows, then print the inverted pyramid of Pattern 8 for `n` rows underneath. Each row widens up to `2 * n - 1` stars and narrows back to 1." },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-9",
+          "links": []
+        },
+        {
+          "slug": "pattern-10",
+          "title": "Pattern 10 — Half Diamond of Stars",
+          "type": "practice",
+          "question": "Given an integer n, print 2*n - 1 rows that form a left-aligned half-diamond: row i has i stars for i from 1 to n, then (2*n - i) stars for i from n+1 to 2*n - 1.",
+          "examples": [
+            { "input": "n = 4", "output": "*\n**\n***\n****\n***\n**\n*", "explanation": "Stars grow from 1 to n, then shrink back to 1." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Treat the pattern as two halves back-to-back: Pattern 2 up to size `n`, then Pattern 5 for the bottom. One loop from 1 to `2*n - 1` with the star count computed from the row index also works." },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-10",
+          "links": []
+        },
+        {
+          "slug": "pattern-11",
+          "title": "Pattern 11 — Binary Number Triangle",
+          "type": "practice",
+          "question": "Given an integer n, print a triangle where each row starts with 1 and the values strictly alternate between 1 and 0. Row i has i values. Even-length rows start with 1 and end with 0; odd-length rows start and end with 1.",
+          "examples": [
+            { "input": "n = 4", "output": "1\n1 0\n1 0 1\n1 0 1 0", "explanation": "Row i prints i alternating values starting from 1." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Track a `start` value per row: `start = 1` when the row number is odd, `start = 0` when even — actually, Striver's rule starts every row with 1 and flips a toggle across the row. Inside the row, print the current value, then flip the toggle." },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-11",
+          "links": []
+        },
+        {
+          "slug": "pattern-12",
+          "title": "Pattern 12 — Mirrored Number Pattern",
+          "type": "practice",
+          "question": "Given an integer n, print a triangle with increasing numbers on the left, spaces in the middle, and decreasing numbers on the right, so each row is a mirrored sequence.",
+          "examples": [
+            { "input": "n = 4", "output": "1      1\n12    21\n123  321\n12344321", "explanation": "Row i has 1..i on the left, 2*(n - i) spaces, then i..1 on the right." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Each row = left numbers + middle spaces + right numbers. For row `i`: print 1..i, then `2 * (n - i)` spaces, then i..1." },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-12",
+          "links": []
+        },
+        {
+          "slug": "pattern-13",
+          "title": "Pattern 13 — Running Numbers Triangle",
+          "type": "practice",
+          "question": "Given an integer n, print a triangle where numbers are printed sequentially row by row: row 1 contains 1; row 2 contains 2 3; row 3 contains 4 5 6; and so on.",
+          "examples": [
+            { "input": "n = 4", "output": "1\n2 3\n4 5 6\n7 8 9 10", "explanation": "Row i has i values, continuing the sequence from where the previous row ended." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Keep a running counter `k` starting at 1. Outer loop rows 1..n; inner loop prints `k` and increments it, as many times as the row index." },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-13",
+          "links": []
+        },
+        {
+          "slug": "pattern-14",
+          "title": "Pattern 14 — Alphabet Triangle (Left)",
+          "type": "practice",
+          "question": "Given an integer n, print a right-angled triangle of letters where row i contains the letters A, B, C, …, up to the i-th letter.",
+          "examples": [
+            { "input": "n = 4", "output": "A\nA B\nA B C\nA B C D", "explanation": "Row i prints the first i uppercase letters." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Letters A..Z correspond to `'A' + (j - 1)` where `j` is 1..i. Outer loop rows 1..n; inner loop prints `(char)('A' + j - 1)`." },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-14",
+          "links": []
+        },
+        {
+          "slug": "pattern-15",
+          "title": "Pattern 15 — Inverted Alphabet Triangle",
+          "type": "practice",
+          "question": "Given an integer n, print an inverted alphabet triangle where row 1 has A B C … up to the n-th letter, row 2 has one letter fewer, and so on down to row n containing just A.",
+          "examples": [
+            { "input": "n = 4", "output": "A B C D\nA B C\nA B\nA", "explanation": "Each row loses the last letter from the previous row." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Mirror of Pattern 14. Outer loop `i` from 1 to `n`; inner loop prints letters A up to the `(n - i + 1)`-th letter." },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-15",
+          "links": []
+        },
+        {
+          "slug": "pattern-16",
+          "title": "Pattern 16 — Repeated Character Triangle",
+          "type": "practice",
+          "question": "Given an integer n, print a triangle where row i contains the i-th uppercase letter repeated i times (so row 1 is A, row 2 is B B, row 3 is C C C, and so on).",
+          "examples": [
+            { "input": "n = 4", "output": "A\nB B\nC C C\nD D D D", "explanation": "Row i prints the letter 'A' + (i - 1) exactly i times." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "The letter per row depends on the row index, not the column index. For row `i`, compute `char = 'A' + (i - 1)` and print it `i` times." },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-16",
+          "links": []
+        },
+        {
+          "slug": "pattern-17",
+          "title": "Pattern 17 — Alphabet Pyramid",
+          "type": "practice",
+          "question": "Given an integer n, print a centred pyramid where row i has 2*i - 1 letters that first count up from A and then back down. Row 3, for example, is A B C B A.",
+          "examples": [
+            { "input": "n = 4", "output": "   A\n  A B A\n A B C B A\nA B C D C B A", "explanation": "Row i has leading spaces, then letters going up from A to the i-th letter and back down to A." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "For row `i`: print `n - i` spaces, then letters A..(A + i - 1), then letters (A + i - 2)..A." },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-17",
+          "links": []
+        },
+        {
+          "slug": "pattern-18",
+          "title": "Pattern 18 — Descending Letter Triangle",
+          "type": "practice",
+          "question": "Given an integer n, print a right-angled triangle where row i (1-indexed) contains i letters that end at the n-th letter and count back. Row n contains A B C … (letter n), and earlier rows are truncated to the last i letters.",
+          "examples": [
+            { "input": "n = 4", "output": "D\nC D\nB C D\nA B C D", "explanation": "Row i prints the last i letters of A..D." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "For row `i`: print letters starting from `(A + n - i)` through `(A + n - 1)`. The last row is A B C … up to the n-th letter." },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-18",
+          "links": []
+        },
+        {
+          "slug": "pattern-19",
+          "title": "Pattern 19 — Hollow Butterfly (Symmetric)",
+          "type": "practice",
+          "question": "Given an integer n, print a symmetric butterfly of stars with a hollow middle: n rows widening and n rows narrowing, where each row is stars + gap + stars.",
+          "examples": [
+            { "input": "n = 4", "output": "****    ****\n***      ***\n**        **\n*          *\n*          *\n**        **\n***      ***\n****    ****", "explanation": "Total width is 2*n. Top half: row i has (n - i + 1) stars, 2*(i - 1) gap, (n - i + 1) stars. Bottom half mirrors the top." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Split each row into three parts: left stars, middle spaces, right stars. For the top half (rows 1..n), left stars = n - i + 1, spaces = 2 * (i - 1), right stars = n - i + 1. The bottom half mirrors it." },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-19",
+          "links": []
+        },
+        {
+          "slug": "pattern-20",
+          "title": "Pattern 20 — Hollow Hourglass (Symmetric)",
+          "type": "practice",
+          "question": "Given an integer n, print a symmetric hourglass of stars with a hollow middle: n rows narrowing and n rows widening, where each row is stars + gap + stars.",
+          "examples": [
+            { "input": "n = 4", "output": "*          *\n**        **\n***      ***\n****    ****\n****    ****\n***      ***\n**        **\n*          *", "explanation": "Mirror of Pattern 19: narrows then widens." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Same three-part structure as Pattern 19, but the top half **widens** from 1 star to n stars per side, and the bottom half mirrors it back." },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-20",
+          "links": []
+        },
+        {
+          "slug": "pattern-21",
+          "title": "Pattern 21 — Hollow Square (Border Only)",
+          "type": "practice",
+          "question": "Given an integer n, print an n × n grid where only the border is stars and the interior is spaces.",
+          "examples": [
+            { "input": "n = 4", "output": "****\n*  *\n*  *\n****", "explanation": "First and last rows are full of stars; middle rows have a star, then spaces, then a star." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "A cell is a star when it lies on the border — row `i == 0` or `i == n - 1`, or column `j == 0` or `j == n - 1`. Otherwise print a space." },
+            { "h": "Algorithm" },
+            { "list": ["For `i` from 0 to `n - 1`, for `j` from 0 to `n - 1`:", "If `i == 0 || i == n - 1 || j == 0 || j == n - 1`, print `*`; else print a space.", "Print newline at end of row."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-21",
+          "links": []
+        },
+        {
+          "slug": "pattern-22",
+          "title": "Pattern 22 — Concentric Numbers Grid",
+          "type": "practice",
+          "question": "Given an integer n, print a (2*n - 1) × (2*n - 1) grid of numbers where the value at each cell equals n minus the minimum distance from that cell to the nearest edge, so that the outer border is n, the next ring in is n - 1, and the centre is 1.",
+          "examples": [
+            { "input": "n = 3", "output": "3 3 3 3 3\n3 2 2 2 3\n3 2 1 2 3\n3 2 2 2 3\n3 3 3 3 3", "explanation": "Value at (i, j) in a (2*n - 1)×(2*n - 1) grid equals n - min(i, j, 2*n - 2 - i, 2*n - 2 - j)." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "The value at `(i, j)` is `n - min(i, j, 2 * n - 2 - i, 2 * n - 2 - j)` where `i` and `j` are 0-indexed. The outer border has that min = 0, so value = `n`; the next ring has min = 1, so value = `n - 1`; and so on down to the single centre cell with value 1." },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/pattern-22",
+          "links": []
+        }
+      ]
+    },
+    {
+      "lec": "5",
+      "title": "Time Complexity",
+      "items": [
+        {
+          "slug": "time-space-complexity",
+          "title": "Time and Space Complexity — Theory with Examples",
+          "type": "concept",
+          "question": "Learn what time and space complexity mean, why we use Big-O, and how to analyse the growth of an algorithm as the input gets larger — the foundation for comparing approaches throughout the rest of this sheet.",
+          "examples": [],
+          "explanation": [
+            { "h": "Why we need complexity" },
+            { "p": "Two correct programs can use very different amounts of time and memory. A solution that handles 100 values comfortably may become unusable at a million. **Time complexity** describes how the number of basic operations grows with input size; **space complexity** describes how memory usage grows. Both help us compare algorithms and pick the ones that remain practical as `N` grows." },
+            { "h": "Input size N" },
+            { "p": "Identify the quantity that represents the size of the problem — commonly called `N`. For an array, `N` is its length; for a string, `N` is the number of characters; for an `N × M` grid, there are `N × M` cells. The **value** inside the input is not its size." },
+            { "h": "Why stopwatch time is not enough" },
+            { "p": "A real stopwatch depends on the processor, language, memory, background processes and the particular input. The same program finishes at different times on different machines. Complexity focuses on the **growth pattern** of operations — Big-O notation — which is machine-independent." },
+            { "h": "Common growth rates" },
+            { "p": "From fastest to slowest at scale: **O(1)** constant, **O(log N)** logarithmic, **O(N)** linear, **O(N log N)** linearithmic, **O(N²)** quadratic, **O(2^N)** exponential. Doubling N doubles an O(N) algorithm's work but quadruples an O(N²) algorithm's work. Space complexity follows the same notation applied to auxiliary memory." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/dsa-learning-resources/time-and-space-complexity-explained-with-examples",
+          "links": []
+        }
+      ]
+    },
+    {
+      "lec": "6",
+      "title": "Standard Libraries & Collections",
+      "items": [
+        {
+          "slug": "stl",
+          "title": "C++ STL for Beginners",
+          "type": "concept",
+          "question": "A beginner's tour of the C++ Standard Template Library (STL): the containers, iterators and algorithms that let you solve DSA problems without re-implementing data structures from scratch.",
+          "examples": [],
+          "explanation": [
+            { "h": "What STL gives you" },
+            { "p": "STL has three main parts: **containers** (`vector`, `string`, `pair`, `queue`, `stack`, `priority_queue`, `set`/`unordered_set`, `map`/`unordered_map`), **iterators** (position markers that generalise pointers), and **algorithms** (`sort`, `reverse`, `lower_bound`, `max_element`, …). Using STL lets you focus on the algorithm, not the data-structure plumbing." },
+            { "h": "Containers at a glance" },
+            { "p": "**`vector<T>`** — resizable array. **`string`** — resizable text. **`pair<A, B>`** — two values together. **`stack<T>`** — LIFO. **`queue<T>`** — FIFO. **`priority_queue<T>`** — max-heap by default. **`set<T>`** / **`map<K,V>`** — ordered, O(log n) operations. **`unordered_set` / `unordered_map`** — hash-based, O(1) average." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/c-stl-for-beginners",
+          "links": []
+        },
+        {
+          "slug": "java-collections",
+          "title": "Java Collections Framework for Beginners",
+          "type": "concept",
+          "question": "Learn Java's Collections framework — Lists, Maps, Sets, Queues and Deques — and the generic methods on them. This is the toolkit you use for every DSA problem in Java.",
+          "examples": [],
+          "explanation": [
+            { "h": "Core interfaces and classes" },
+            { "p": "**List** — `ArrayList`, `LinkedList`. **Set** — `HashSet` (unordered), `TreeSet` (sorted). **Map** — `HashMap` (unordered), `TreeMap` (sorted by key). **Queue / Deque** — `ArrayDeque` for both stack and queue use, `PriorityQueue` for a min-heap." },
+            { "h": "Generics and iteration" },
+            { "p": "All collections are generic: `List<Integer>`, `Map<String, Integer>`, etc. Iterate with `for (T x : collection)` or with explicit `Iterator`. The `Collections` utility class provides `sort`, `reverse`, `binarySearch`, and more." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/java-collections-framework-for-beginners-with-examples",
+          "links": []
+        },
+        {
+          "slug": "python-libraries-part-1",
+          "title": "Python Libraries for Beginners — Part 1",
+          "type": "concept",
+          "question": "Learn Python's built-in containers (list, tuple, set, dict) and the common standard-library modules (math, sys, collections) that beginners need for DSA.",
+          "examples": [],
+          "explanation": [
+            { "h": "Built-in containers" },
+            { "p": "**list** — resizable array (`.append`, `.pop`, slicing). **tuple** — immutable fixed-size sequence. **set** — unordered unique values with O(1) `in`. **dict** — hash map from key to value with O(1) average lookup. Together these cover most DSA problems in Python." },
+            { "h": "Standard modules" },
+            { "p": "**math** — square root, gcd, power, log. **sys** — fast I/O via `sys.stdin.readline`, recursion-limit via `sys.setrecursionlimit`. **collections** — `deque` (O(1) ends), `Counter` (frequency map), `defaultdict`." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/python-libraries-for-beginners-part-1",
+          "links": []
+        },
+        {
+          "slug": "python-libraries-part-2",
+          "title": "Python Libraries for Beginners — Part 2",
+          "type": "concept",
+          "question": "The second half of the Python beginner library tour — heapq, itertools, bisect, functools and more — the extra modules that come up repeatedly in DSA.",
+          "examples": [],
+          "explanation": [
+            { "h": "Modules covered" },
+            { "p": "**heapq** — min-heap operations (`heappush`, `heappop`, `heapify`). Use negative values for a max-heap. **bisect** — binary search on a sorted list (`bisect_left`, `bisect_right`, `insort`). **itertools** — combinatorial iterators (`permutations`, `combinations`, `product`). **functools** — `lru_cache` for memoisation, `reduce` for folds. **string** — constants like `ascii_lowercase`." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/python-libraries-for-beginners-part-2",
+          "links": []
+        }
+      ]
+    },
+    {
+      "lec": "7",
+      "title": "Concept Basics",
+      "items": [
+        {
+          "slug": "basic-maths-concept",
+          "title": "Basic Maths for Programming Beginners",
+          "type": "concept",
+          "question": "Review the basic number-theory ideas every programmer needs: digits, divisors, parity, primes, GCD, LCM — the building blocks of the Basic Maths practice section that follows.",
+          "examples": [],
+          "explanation": [
+            { "h": "Working with digits" },
+            { "p": "A number's digits are extracted by repeatedly taking `n % 10` (last digit) and dividing by 10. This underlies digit counting, sum of digits, reversing a number, and palindrome checks." },
+            { "h": "Divisibility, primes, GCD, LCM" },
+            { "p": "`a` divides `b` iff `b % a == 0`. A prime has exactly two divisors: 1 and itself; check up to √n for efficiency. `gcd(a, b)` is found by the Euclidean algorithm (`gcd(a, b) = gcd(b, a % b)`); `lcm(a, b) = a * b / gcd(a, b)`." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/programming-fundamentals/basic-maths-for-programming-beginners",
+          "links": []
+        },
+        {
+          "slug": "basic-arrays-concept",
+          "title": "Basic Arrays",
+          "type": "concept",
+          "question": "What an array is, how it's stored, zero-based indexing, declaring and initialising, reading and writing in O(1), and iterating with a loop — the prerequisites for every array problem.",
+          "examples": [],
+          "explanation": [
+            { "h": "What an array is" },
+            { "p": "An array is a contiguous block of same-type values. **Accessing `arr[i]` is O(1)** because the address is computed directly from the base pointer and the index. **Zero-based indexing** means the first element is `arr[0]` and the last is `arr[n - 1]`." },
+            { "h": "Common operations" },
+            { "p": "Traversal is a `for` loop from 0 to `n - 1`. Inserting/deleting in the middle is O(n) because later elements must shift. Updating `arr[i] = x` is O(1). Two-dimensional arrays use `arr[i][j]` with `i` as the row and `j` as the column." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/array-basics",
+          "links": []
+        },
+        {
+          "slug": "basic-hashing-concept",
+          "title": "Basic Hashing",
+          "type": "concept",
+          "question": "Hashing is a precompute-then-query technique: build a frequency table in one pass, then answer many \"how many times does X appear?\" queries in O(1). This article explains when to use a plain array, when a hash map, and why.",
+          "examples": [],
+          "explanation": [
+            { "h": "The core idea" },
+            { "p": "If an input repeats several questions about the same array, answering each from scratch wastes work. Precompute a **frequency table** once, then each query is one lookup." },
+            { "h": "Array hashing vs hash maps" },
+            { "p": "If the keys are small non-negative integers (say 0..10^6), use a plain array `cnt[key]`. If they are large or non-integer (strings, big integers), use an `unordered_map` / `HashMap` / Python `dict` instead. Average lookup is O(1); worst-case for a hash map is O(n) with bad hashing." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/hashing/hashing-data-structures",
+          "links": []
+        },
+        {
+          "slug": "basic-string-concept",
+          "title": "Basic String",
+          "type": "concept",
+          "question": "Learn how strings are represented, how to read/traverse characters, and how to do the core beginner operations: counting vowels or consonants, searching, computing character frequencies, reversing, and case conversion.",
+          "examples": [],
+          "explanation": [
+            { "h": "What a string is" },
+            { "p": "A string is a sequence of characters. Both C++ `string` and Java `String` / Python `str` support indexing with `s[i]` and finding the length with `s.size()` / `s.length()` / `len(s)`. Traversal is a `for` loop over indices or characters." },
+            { "h": "Common beginner operations" },
+            { "p": "**Count vowels / consonants:** scan each character, check against `\"aeiouAEIOU\"`. **Search a character:** linear scan returning the first index or -1. **Frequency map:** fixed-size array of 26 (or 256) counters. **Reverse:** two-pointer swap. **Case conversion:** add/subtract 32 to shift between ASCII `'A'..'Z'` and `'a'..'z'`." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/hashing/string-introduction-vowels-consonants-search-frequency-reverse-and-case-conversion",
+          "links": []
+        }
+      ]
+    },
+    {
+      "lec": "8",
+      "title": "Basic Maths",
+      "items": [
+        {
+          "slug": "count-digits",
+          "title": "Count all Digits of a Number",
+          "type": "practice",
+          "question": "Given a non-negative integer n, return the number of digits it has.",
+          "examples": [
+            { "input": "n = 12345", "output": "5", "explanation": "12345 has five digits." },
+            { "input": "n = 0", "output": "1", "explanation": "0 is counted as one digit." }
+          ],
+          "explanation": [
+            { "h": "Approach: repeated division" },
+            { "p": "Dividing by 10 removes the last digit. Keep a counter and divide while `n > 0`; return the counter. Handle `n == 0` as a one-digit number." },
+            { "h": "Algorithm" },
+            { "list": ["If `n == 0`, return 1.", "`count = 0`.", "While `n > 0`: `count++`; `n /= 10`.", "Return `count`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(log₁₀ n) — roughly the number of digits. **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/maths-and-number-theory/count-digits-in-a-number",
+          "links": []
+        },
+        {
+          "slug": "count-odd-digits",
+          "title": "Count Number of Odd Digits in a Number",
+          "type": "practice",
+          "question": "Given a non-negative integer n, return the count of its digits that are odd.",
+          "examples": [
+            { "input": "n = 12345", "output": "3", "explanation": "Digits 1, 3 and 5 are odd." },
+            { "input": "n = 2468", "output": "0", "explanation": "All digits are even." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Extract digits with `n % 10` and check whether each is odd. Divide by 10 after each step." },
+            { "h": "Algorithm" },
+            { "list": ["`count = 0`.", "While `n > 0`: let `d = n % 10`; if `d % 2 == 1`, `count++`; `n /= 10`.", "Return `count`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(log₁₀ n). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/maths-and-number-theory/count-odd-digits-in-a-number",
+          "links": []
+        },
+        {
+          "slug": "reverse-a-number",
+          "title": "Reverse a Number",
+          "type": "practice",
+          "question": "Given a non-negative integer n, return the integer formed by reversing its digits. Leading zeros in the reversed form are dropped (e.g. reverse of 120 is 21).",
+          "examples": [
+            { "input": "n = 12345", "output": "54321", "explanation": "Digits reversed." },
+            { "input": "n = 120", "output": "21", "explanation": "The trailing zero becomes a leading zero and is dropped." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Build `reversed` digit by digit: `reversed = reversed * 10 + (n % 10)`, then `n /= 10`. Each iteration appends the current last digit of `n` to the right of `reversed`." },
+            { "h": "Algorithm" },
+            { "list": ["`reversed = 0`.", "While `n > 0`: `reversed = reversed * 10 + (n % 10)`; `n /= 10`.", "Return `reversed`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(log₁₀ n). **Space:** O(1). Use a 64-bit type if LeetCode-style overflow bounds apply." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/maths-and-number-theory/reverse-digits-of-a-number",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/reverse-integer/", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "palindrome-number",
+          "title": "Palindrome Number",
+          "type": "practice",
+          "question": "Given an integer n, return true if it reads the same forward and backward, and false otherwise. A negative number is never a palindrome because of the sign.",
+          "examples": [
+            { "input": "n = 121", "output": "true", "explanation": "Reversed is 121." },
+            { "input": "n = -121", "output": "false", "explanation": "The sign makes it not a palindrome." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Reverse the number using the digit-reversal trick above, then compare with the original. Return `n == reversed`." },
+            { "h": "Algorithm" },
+            { "list": ["If `n < 0`, return false.", "Keep `original = n`; build `reversed` digit by digit.", "Return `original == reversed`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(log₁₀ n). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/strings/check-whether-a-number-is-a-palindrome",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/palindrome-number/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "largest-digit-in-number",
+          "title": "Return the Largest Digit in a Number",
+          "type": "practice",
+          "question": "Given a non-negative integer n, return the greatest among its digits.",
+          "examples": [
+            { "input": "n = 38756", "output": "8", "explanation": "8 is the greatest digit." },
+            { "input": "n = 1111", "output": "1", "explanation": "All digits are 1." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Track a running `maxDigit` while extracting each digit with `n % 10`." },
+            { "h": "Algorithm" },
+            { "list": ["`maxDigit = 0`.", "While `n > 0`: let `d = n % 10`; if `d > maxDigit`, `maxDigit = d`; `n /= 10`.", "Return `maxDigit`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(log₁₀ n). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/maths-and-number-theory/find-the-largest-digit-in-a-number",
+          "links": []
+        },
+        {
+          "slug": "factorial-of-a-number",
+          "title": "Factorial of a Given Number",
+          "type": "practice",
+          "question": "Given a non-negative integer n, return n!, the product 1 × 2 × … × n. By convention, 0! = 1.",
+          "examples": [
+            { "input": "n = 5", "output": "120", "explanation": "5! = 1 × 2 × 3 × 4 × 5 = 120." },
+            { "input": "n = 0", "output": "1", "explanation": "By convention." }
+          ],
+          "explanation": [
+            { "h": "Approach: iterative multiplication" },
+            { "p": "Multiply a running product by every integer from 1 to `n`." },
+            { "h": "Algorithm" },
+            { "list": ["`result = 1`.", "For `i` from 2 to `n`: `result *= i`.", "Return `result`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n). **Space:** O(1). Use a 64-bit type — factorials grow fast; 20! already exceeds a 32-bit signed int." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/maths-and-number-theory/factorial-of-a-number",
+          "links": []
+        },
+        {
+          "slug": "armstrong-number",
+          "title": "Check if the Number is Armstrong",
+          "type": "practice",
+          "question": "Given a positive integer n with d digits, return true if the sum of each digit raised to the d-th power equals n itself. Such numbers are called Armstrong numbers (or narcissistic numbers).",
+          "examples": [
+            { "input": "n = 153", "output": "true", "explanation": "1^3 + 5^3 + 3^3 = 1 + 125 + 27 = 153." },
+            { "input": "n = 123", "output": "false", "explanation": "1^3 + 2^3 + 3^3 = 36, not 123." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Count the digits first (`d`), then walk the digits again raising each to the `d`-th power and summing. Compare the sum with the original." },
+            { "h": "Algorithm" },
+            { "list": ["Count digits: `d = (int)floor(log10(n)) + 1`, or loop and divide by 10.", "Keep `original = n`, `sum = 0`.", "While `n > 0`: `sum += pow(n % 10, d)`; `n /= 10`.", "Return `sum == original`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(log n × log d) if `pow` is O(log d); else O(log n). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/maths-and-number-theory/armstrong-number",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/armstrong-number/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "perfect-number",
+          "title": "Check for Perfect Number",
+          "type": "practice",
+          "question": "Given a positive integer n, return true if it is a perfect number — the sum of all its proper divisors (divisors less than n) equals n itself.",
+          "examples": [
+            { "input": "n = 6", "output": "true", "explanation": "Proper divisors of 6 are 1, 2, 3; their sum is 6." },
+            { "input": "n = 28", "output": "true", "explanation": "Proper divisors are 1, 2, 4, 7, 14; their sum is 28." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Sum the proper divisors by checking each `i` from 1 to `n - 1`. Even better: check only up to √n and add both `i` and `n / i` when `n % i == 0` (and `i != n / i`), excluding `n` itself." },
+            { "h": "Algorithm" },
+            { "list": ["If `n == 1`, return false.", "`sum = 1`.", "For `i` from 2 to `√n`: if `n % i == 0`, add `i` and `n / i` to `sum`; skip the double count when `i * i == n`.", "Return `sum == n`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(√n). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/maths-and-number-theory/perfect-number",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/perfect-number/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "check-prime",
+          "title": "Check for Prime Number",
+          "type": "practice",
+          "question": "Given a positive integer n, return true if it is prime (greater than 1 and divisible only by 1 and itself), otherwise false.",
+          "examples": [
+            { "input": "n = 7", "output": "true", "explanation": "7 has only two divisors: 1 and 7." },
+            { "input": "n = 9", "output": "false", "explanation": "9 = 3 × 3." }
+          ],
+          "explanation": [
+            { "h": "Brute Force" },
+            { "p": "Check every `i` from 2 to `n - 1`; if any divides `n`, it is composite. **Time:** O(n). **Space:** O(1)." },
+            { "h": "Optimal: Trial Division up to √n" },
+            { "p": "If `n` has a divisor `d > √n`, it must also have `n / d < √n`, so checking up to `√n` is enough. Also handle the small cases `n < 2`." },
+            { "h": "Algorithm" },
+            { "list": ["If `n < 2`, return false.", "For `i` from 2 to `√n`: if `n % i == 0`, return false.", "Return true."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(√n). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/maths-and-number-theory/check-whether-a-number-is-prime",
+          "links": []
+        },
+        {
+          "slug": "count-primes-till-n",
+          "title": "Count of Prime Numbers till N",
+          "type": "practice",
+          "question": "Given a non-negative integer n, return the number of primes strictly less than n.",
+          "examples": [
+            { "input": "n = 10", "output": "4", "explanation": "Primes below 10 are 2, 3, 5, 7." },
+            { "input": "n = 0", "output": "0", "explanation": "No primes below 0." }
+          ],
+          "explanation": [
+            { "h": "Brute Force" },
+            { "p": "For each `i < n`, use the O(√i) primality check. **Time:** O(n √n). **Space:** O(1)." },
+            { "h": "Optimal: Sieve of Eratosthenes" },
+            { "p": "Mark multiples of each prime starting from `p * p`. Any index that remains unmarked is prime. One pass over the sieve at the end gives the count." },
+            { "h": "Algorithm" },
+            { "list": ["If `n <= 2`, return 0.", "Create `isPrime[0..n - 1]` all true; set 0 and 1 to false.", "For `p` from 2 to `√(n - 1)`: if `isPrime[p]`, mark `p*p, p*p + p, …` as false.", "Return the count of true values in `isPrime`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n log log n). **Space:** O(n)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/maths-and-number-theory/count-of-prime-numbers-till-n",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/count-primes/", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "gcd-of-two-numbers",
+          "title": "GCD of Two Numbers",
+          "type": "practice",
+          "question": "Given two non-negative integers a and b, return their greatest common divisor — the largest integer that divides both a and b exactly.",
+          "examples": [
+            { "input": "a = 12, b = 18", "output": "6", "explanation": "Divisors of 12: 1,2,3,4,6,12. Divisors of 18: 1,2,3,6,9,18. Greatest common one is 6." },
+            { "input": "a = 7, b = 5", "output": "1", "explanation": "They share only 1." }
+          ],
+          "explanation": [
+            { "h": "Brute Force" },
+            { "p": "Check every `i` from `min(a, b)` down to 1; return the first one that divides both. **Time:** O(min(a, b))." },
+            { "h": "Optimal: Euclidean Algorithm" },
+            { "p": "`gcd(a, b) = gcd(b, a % b)`, with `gcd(a, 0) = a`. Each step reduces the problem rapidly." },
+            { "h": "Algorithm" },
+            { "list": ["While `b != 0`: `(a, b) = (b, a % b)`.", "Return `a`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(log(min(a, b))). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/maths-and-number-theory/gcd-euclidean-algorithm",
+          "links": [
+            { "platform": "gfg", "url": "https://www.geeksforgeeks.org/problems/gcd-of-two-numbers3459/1", "difficulty": "Basic" }
+          ]
+        },
+        {
+          "slug": "lcm-of-two-numbers",
+          "title": "LCM of Two Numbers",
+          "type": "practice",
+          "question": "Given two positive integers a and b, return their least common multiple — the smallest positive integer that is a multiple of both.",
+          "examples": [
+            { "input": "a = 4, b = 6", "output": "12", "explanation": "12 is divisible by both 4 and 6." },
+            { "input": "a = 5, b = 10", "output": "10", "explanation": "10 is itself a multiple of 5." }
+          ],
+          "explanation": [
+            { "h": "Optimal: Use GCD" },
+            { "p": "`lcm(a, b) = a * b / gcd(a, b)`. Compute GCD via the Euclidean algorithm first." },
+            { "h": "Algorithm" },
+            { "list": ["Compute `g = gcd(a, b)`.", "Return `(a / g) * b` (dividing before multiplying avoids overflow)."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(log(min(a, b))). **Space:** O(1). Use a 64-bit type for the product." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/maths-and-number-theory/lcm-of-two-numbers",
+          "links": [
+            { "platform": "gfg", "url": "https://www.geeksforgeeks.org/problems/lcm-and-gcd4516/1", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "divisors-of-a-number",
+          "title": "Divisors of a Number",
+          "type": "practice",
+          "question": "Given a positive integer n, return all its divisors — positive integers that divide n exactly, in sorted order.",
+          "examples": [
+            { "input": "n = 12", "output": "[1, 2, 3, 4, 6, 12]", "explanation": "All i such that 12 % i == 0." },
+            { "input": "n = 7", "output": "[1, 7]", "explanation": "7 is prime." }
+          ],
+          "explanation": [
+            { "h": "Brute Force" },
+            { "p": "Check every `i` from 1 to `n`; add `i` if `n % i == 0`. **Time:** O(n). **Space:** O(d) for the output." },
+            { "h": "Optimal: Divisors Come in Pairs" },
+            { "p": "Only check `i` up to `√n`. Each `i` that divides `n` pairs with `n / i`, which is `>= √n`. Add both to the list (avoiding a duplicate when `i == n / i`), then sort." },
+            { "h": "Algorithm" },
+            { "list": ["Initialise `small` and `large` lists.", "For `i` from 1 to `√n`: if `n % i == 0`, add `i` to `small`; if `i != n / i`, add `n / i` to `large`.", "Concatenate `small` with the reverse of `large`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(√n). **Space:** O(d) for the output." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/maths-and-number-theory/count-divisors",
+          "links": [
+            { "platform": "gfg", "url": "https://www.geeksforgeeks.org/problems/all-divisors-of-a-natural-number1248/1", "difficulty": "Easy" }
+          ]
+        }
+      ]
+    },
+    {
+      "lec": "9",
+      "title": "Basic Arrays",
+      "items": [
+        {
+          "slug": "sum-of-array-elements",
+          "title": "Sum of Array Elements",
+          "type": "practice",
+          "question": "Given an integer array nums, return the sum of all its elements. An empty array sums to 0.",
+          "examples": [
+            { "input": "nums = [1, 2, 3, 4, 5]", "output": "15", "explanation": "1 + 2 + 3 + 4 + 5 = 15." },
+            { "input": "nums = []", "output": "0", "explanation": "Empty array has sum 0." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Traverse the array once and accumulate the running sum. Use a 64-bit accumulator if the values can be large." },
+            { "h": "Algorithm" },
+            { "list": ["`sum = 0`.", "For each `value` in `nums`: `sum += value`.", "Return `sum`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/sum-of-array",
+          "links": []
+        },
+        {
+          "slug": "count-odd-in-array",
+          "title": "Count of Odd Numbers in Array",
+          "type": "practice",
+          "question": "Given an integer array nums, return the count of elements that are odd.",
+          "examples": [
+            { "input": "nums = [1, 2, 3, 4, 5]", "output": "3", "explanation": "1, 3 and 5 are odd." },
+            { "input": "nums = [2, 4, 6]", "output": "0", "explanation": "All values are even." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "A value is odd iff `value % 2 != 0`. For negatives in languages where `%` can return a negative, use `((value % 2) + 2) % 2 == 1`. Simplest: use `value & 1` (bitwise AND) — this returns 1 for odd numbers in two's-complement." },
+            { "h": "Algorithm" },
+            { "list": ["`count = 0`.", "For each `value` in `nums`: if `(value & 1) == 1`, `count++`.", "Return `count`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/odd-elements-in-an-array",
+          "links": []
+        },
+        {
+          "slug": "check-array-sorted-i",
+          "title": "Check if the Array is Sorted I",
+          "type": "practice",
+          "question": "Given an integer array nums, return true if it is sorted in non-decreasing order, otherwise false.",
+          "examples": [
+            { "input": "nums = [1, 2, 2, 3]", "output": "true", "explanation": "Every adjacent pair satisfies nums[i] <= nums[i + 1]." },
+            { "input": "nums = [1, 3, 2]", "output": "false", "explanation": "3 > 2 breaks the order." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Check every adjacent pair. As soon as `nums[i] > nums[i + 1]`, the array is not sorted." },
+            { "h": "Algorithm" },
+            { "list": ["For `i` from 0 to `n - 2`: if `nums[i] > nums[i + 1]`, return false.", "Return true."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/check-if-an-array-is-sorted-in-ascending-order",
+          "links": []
+        },
+        {
+          "slug": "reverse-an-array",
+          "title": "Reverse an Array",
+          "type": "practice",
+          "question": "Given an integer array nums, reverse its elements in place so that the first becomes the last and so on.",
+          "examples": [
+            { "input": "nums = [1, 2, 3, 4, 5]", "output": "[5, 4, 3, 2, 1]", "explanation": "Elements reversed." },
+            { "input": "nums = [1]", "output": "[1]", "explanation": "Single element stays the same." }
+          ],
+          "explanation": [
+            { "h": "Approach: Two Pointers" },
+            { "p": "Set `left = 0` and `right = n - 1`. Swap `nums[left]` with `nums[right]`, then move the pointers towards each other. Stop when they meet." },
+            { "h": "Algorithm" },
+            { "list": ["`left = 0`, `right = n - 1`.", "While `left < right`: swap `nums[left]` with `nums[right]`; `left++`; `right--`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/reverse-an-array",
+          "links": []
+        }
+      ]
+    },
+    {
+      "lec": "10",
+      "title": "Basic Hashing",
+      "items": [
+        {
+          "slug": "highest-occurring-element",
+          "title": "Highest Occurring Element in an Array",
+          "type": "practice",
+          "question": "Given an integer array nums, return the value that appears most frequently. If several values tie, any one of them may be returned.",
+          "examples": [
+            { "input": "nums = [1, 2, 2, 3, 3, 3]", "output": "3", "explanation": "3 occurs three times." },
+            { "input": "nums = [5, 1, 5, 1]", "output": "5 or 1", "explanation": "Tie between 5 and 1; either answer is acceptable." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Count Each Candidate" },
+            { "p": "For each distinct value, scan the array and count. Track the best so far. **Time:** O(n²). **Space:** O(1)." },
+            { "h": "Optimal: Frequency Hash Map" },
+            { "p": "One pass to build a `value → count` map; another pass over the map to pick the entry with the highest count." },
+            { "h": "Algorithm" },
+            { "list": ["Build `freq = {}`.", "For each `v` in `nums`: `freq[v]++`.", "Scan `freq` and keep the `(key, count)` pair with the maximum count."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n). **Space:** O(k) where k is the number of distinct values." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/hashing/highest-freq-element",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/frequency-of-the-most-frequent-element/", "difficulty": "Medium" }
+          ]
+        },
+        {
+          "slug": "second-highest-occurring-element",
+          "title": "Second Highest Occurring Element",
+          "type": "practice",
+          "question": "Given an integer array nums, return the value with the second-highest frequency. If no such value exists (for example all elements are equal), return -1.",
+          "examples": [
+            { "input": "nums = [1, 2, 2, 3, 3, 3]", "output": "2", "explanation": "Highest frequency is 3 (value 3); next highest is 2 (value 2)." },
+            { "input": "nums = [5, 5, 5]", "output": "-1", "explanation": "Only one distinct value." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Build a frequency map, then scan it to track the top two frequencies and the values that own them. If only one distinct value exists, return -1." },
+            { "h": "Algorithm" },
+            { "list": ["Build `freq` from `nums`.", "Track `topCount`, `topValue`, `secondCount`, `secondValue`.", "For each `(v, c)` in `freq`: if `c > topCount`, slide top into second and update top; else if `c > secondCount`, update second.", "Return `secondValue` (or -1 when no second)."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n). **Space:** O(k)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/hashing/second-highest-occurring-element",
+          "links": []
+        },
+        {
+          "slug": "sum-of-highest-lowest-frequency",
+          "title": "Sum of Highest and Lowest Frequency",
+          "type": "practice",
+          "question": "Given an integer array nums, return the sum of the highest and lowest frequencies among its distinct values.",
+          "examples": [
+            { "input": "nums = [1, 2, 2, 3, 3, 3]", "output": "4", "explanation": "Highest frequency is 3 (value 3); lowest is 1 (value 1). 3 + 1 = 4." },
+            { "input": "nums = [5, 5]", "output": "4", "explanation": "Only one distinct value with frequency 2; highest = lowest = 2; sum = 4." }
+          ],
+          "explanation": [
+            { "h": "Approach" },
+            { "p": "Build a frequency map. The answer is `max(count) + min(count)` over all values in the map." },
+            { "h": "Algorithm" },
+            { "list": ["Build `freq` from `nums`.", "Walk `freq` to compute `maxCount` and `minCount`.", "Return `maxCount + minCount`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n). **Space:** O(k)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/hashing/sum-of-highest-and-lowest-frequency",
+          "links": []
+        }
+      ]
+    },
+    {
+      "lec": "11",
+      "title": "Basic Strings",
+      "items": [
+        {
+          "slug": "reverse-a-string-ii",
+          "title": "Reverse a String",
+          "type": "practice",
+          "question": "Given a character array s, reverse it in place so that the first character becomes the last and so on.",
+          "examples": [
+            { "input": "s = ['h','e','l','l','o']", "output": "['o','l','l','e','h']", "explanation": "Characters reversed in place." },
+            { "input": "s = ['H','a','n','n','a','h']", "output": "['h','a','n','n','a','H']", "explanation": "Characters reversed in place." }
+          ],
+          "explanation": [
+            { "h": "Approach: Two Pointers" },
+            { "p": "`left = 0`, `right = n - 1`; swap and move the pointers towards each other until they meet." },
+            { "h": "Algorithm" },
+            { "list": ["`left = 0`, `right = s.length - 1`.", "While `left < right`: swap `s[left]` and `s[right]`; `left++`; `right--`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/reverse-a-character-array-in-place",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/reverse-string/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "palindrome-check",
+          "title": "Palindrome Check (Valid Palindrome)",
+          "type": "practice",
+          "question": "Given a string s, return true if it is a palindrome after converting all uppercase letters to lowercase and removing non-alphanumeric characters, false otherwise.",
+          "examples": [
+            { "input": "s = \"A man, a plan, a canal: Panama\"", "output": "true", "explanation": "After cleaning: \"amanaplanacanalpanama\" reads the same both ways." },
+            { "input": "s = \"race a car\"", "output": "false", "explanation": "Cleaned: \"raceacar\" is not a palindrome." }
+          ],
+          "explanation": [
+            { "h": "Approach: Two Pointers, Skip Non-Alphanumerics" },
+            { "p": "Walk `left` from the front and `right` from the back. Skip positions that are not letters or digits. Compare lowercased characters at `left` and `right`. If any pair differs, it is not a palindrome." },
+            { "h": "Algorithm" },
+            { "list": ["`left = 0`, `right = s.length - 1`.", "While `left < right`: advance `left` while `s[left]` is not alphanumeric; retreat `right` similarly.", "If `toLower(s[left]) != toLower(s[right])`, return false.", "Advance both pointers.", "Return true."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n). **Space:** O(1)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/strings/valid-palindrome",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/valid-palindrome/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "largest-odd-number-in-string",
+          "title": "Largest Odd Number in a String",
+          "type": "practice",
+          "question": "Given a string num of digits, return the largest-valued odd integer that is a non-empty substring of num. The result must start from index 0 (we just trim trailing digits). If no odd integer exists, return an empty string.",
+          "examples": [
+            { "input": "num = \"52\"", "output": "\"5\"", "explanation": "The largest odd prefix is \"5\" — \"52\" ends in 2 (even), so trim it off." },
+            { "input": "num = \"4206\"", "output": "\"\"", "explanation": "All digits are even; no odd prefix exists." }
+          ],
+          "explanation": [
+            { "h": "Approach: Scan From the Right" },
+            { "p": "The largest odd substring starting at index 0 is the longest prefix ending in an odd digit. Walk `i` from `n - 1` down to 0 and return `num.substring(0, i + 1)` as soon as `num[i]` is odd." },
+            { "h": "Algorithm" },
+            { "list": ["For `i` from `n - 1` down to 0: if `(num.charAt(i) - '0') % 2 == 1`, return `num.substring(0, i + 1)`.", "Return \"\"."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n). **Space:** O(1) besides the output slice." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/strings/largest-odd-number-in-a-string",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/largest-odd-number-in-string/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "longest-common-prefix",
+          "title": "Longest Common Prefix",
+          "type": "practice",
+          "question": "Given an array of strings strs, return the longest string that is a prefix of every string in the array. If no common prefix exists, return an empty string.",
+          "examples": [
+            { "input": "strs = [\"flower\",\"flow\",\"flight\"]", "output": "\"fl\"", "explanation": "All three strings start with \"fl\" but not \"flo\"." },
+            { "input": "strs = [\"dog\",\"racecar\",\"car\"]", "output": "\"\"", "explanation": "They share no starting character." }
+          ],
+          "explanation": [
+            { "h": "Approach: Vertical Scan" },
+            { "p": "Walk column by column, left to right. At column `i`, compare `strs[0][i]` with `strs[k][i]` for every other string. Stop at the first mismatch or when any string runs out." },
+            { "h": "Algorithm" },
+            { "list": ["If `strs` is empty, return \"\".", "For `i` from 0 to `strs[0].length - 1`: let `c = strs[0].charAt(i)`; for each other string `s`, if `i >= s.length` or `s.charAt(i) != c`, return `strs[0].substring(0, i)`.", "Return `strs[0]`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(sum of all characters). **Space:** O(1) besides the output." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/stacks-and-queues/longest-common-prefix-in-an-array-of-strings",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/longest-common-prefix/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "isomorphic-strings",
+          "title": "Isomorphic Strings",
+          "type": "practice",
+          "question": "Given two strings s and t, return true if there is a bijective mapping between characters of s and t such that replacing each character of s produces t, and no two characters of s map to the same character of t.",
+          "examples": [
+            { "input": "s = \"egg\", t = \"add\"", "output": "true", "explanation": "e → a and g → d gives \"add\"." },
+            { "input": "s = \"foo\", t = \"bar\"", "output": "false", "explanation": "f → b, but the two 'o's would need to map to both 'a' and 'r'." }
+          ],
+          "explanation": [
+            { "h": "Approach: Two Maps" },
+            { "p": "Maintain two mappings: `sToT` and `tToS`. Walk both strings together. At each index `i`: if a mapping exists, it must match `t[i]` (and the reverse direction must match `s[i]`); otherwise, register both mappings." },
+            { "h": "Algorithm" },
+            { "list": ["If `s.length != t.length`, return false.", "For `i` from 0 to `n - 1`: let `a = s.charAt(i)`, `b = t.charAt(i)`.", "If `sToT[a]` exists and differs from `b`, return false.", "If `tToS[b]` exists and differs from `a`, return false.", "Set `sToT[a] = b` and `tToS[b] = a`.", "Return true."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n). **Space:** O(k) for the maps." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/strings/isomorphic-strings",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/isomorphic-strings/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "rotate-string",
+          "title": "Rotate String",
+          "type": "practice",
+          "question": "Given two strings s and goal, return true if goal can be obtained from s by some number of left-shift (rotation) operations, and false otherwise. A shift moves the leftmost character to the end.",
+          "examples": [
+            { "input": "s = \"abcde\", goal = \"cdeab\"", "output": "true", "explanation": "Two left shifts of \"abcde\" give \"cdeab\"." },
+            { "input": "s = \"abcde\", goal = \"abced\"", "output": "false", "explanation": "No rotation of \"abcde\" produces \"abced\"." }
+          ],
+          "explanation": [
+            { "h": "Approach: Concatenate and Search" },
+            { "p": "Every rotation of `s` is a substring of `s + s`. Check two things: lengths match and `goal` is a substring of `s + s`." },
+            { "h": "Algorithm" },
+            { "list": ["If `s.length != goal.length`, return false.", "Return `(s + s).contains(goal)`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n²) with a naive substring search; O(n) with KMP. **Space:** O(n)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/strings/rotate-string-check-for-a-valid-rotation",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/rotate-string/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "valid-anagram",
+          "title": "Valid Anagram",
+          "type": "practice",
+          "question": "Given two strings s and t, return true if t is an anagram of s — that is, both contain the same characters with the same frequencies — and false otherwise.",
+          "examples": [
+            { "input": "s = \"anagram\", t = \"nagaram\"", "output": "true", "explanation": "Both have the same character counts." },
+            { "input": "s = \"rat\", t = \"car\"", "output": "false", "explanation": "Different letters." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Sort Both" },
+            { "p": "Sort both strings and compare. **Time:** O(n log n). **Space:** O(n) for the sort buffer." },
+            { "h": "Optimal: Frequency Array" },
+            { "p": "Both strings must have the same length. Use a 26-size counter (for lowercase English) or a hash map. Increment for `s`, decrement for `t`. If every counter ends at 0, it's an anagram." },
+            { "h": "Algorithm" },
+            { "list": ["If `s.length != t.length`, return false.", "`cnt[26] = {0}`.", "For `i` from 0 to `n - 1`: `cnt[s[i] - 'a']++`; `cnt[t[i] - 'a']--`.", "Return true if every `cnt[k] == 0`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n). **Space:** O(1) for lowercase English (26 slots)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/hashing/check-if-two-strings-are-anagrams",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/valid-anagram/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "sort-characters-by-frequency",
+          "title": "Sort Characters by Frequency",
+          "type": "practice",
+          "question": "Given a string s, return the string with characters rearranged in decreasing order of frequency. If several characters share a frequency, any ordering among them is acceptable.",
+          "examples": [
+            { "input": "s = \"tree\"", "output": "\"eert\" or \"eetr\"", "explanation": "'e' appears twice; 't' and 'r' each once." },
+            { "input": "s = \"cccaaa\"", "output": "\"aaaccc\" or \"cccaaa\"", "explanation": "Both 'a' and 'c' appear three times." }
+          ],
+          "explanation": [
+            { "h": "Approach: Count then Sort" },
+            { "p": "Build a frequency map, then sort the distinct characters by count in decreasing order, and rebuild the string by repeating each character its count number of times." },
+            { "h": "Algorithm" },
+            { "list": ["Build `freq[c]` from `s`.", "Create a list of `(char, count)` entries and sort by count descending.", "For each entry, append the character `count` times to the result."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n + k log k), where k is the number of distinct characters. **Space:** O(n)." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/hashing/sort-characters-by-frequency",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/sort-characters-by-frequency/", "difficulty": "Medium" }
+          ]
+        }
+      ]
+    },
+    {
+      "lec": "12",
+      "title": "Basic Recursion",
+      "items": [
+        {
+          "slug": "recursion-theory",
+          "title": "Recursion Theory",
+          "type": "concept",
+          "question": "Learn what recursion is, how the call stack works, and the mental model for reasoning about a function that calls itself — the base case, the recursive case, and the way results compose.",
+          "examples": [],
+          "explanation": [
+            { "h": "What recursion is" },
+            { "p": "A recursive function is one that calls itself on a smaller version of the problem, assuming the smaller call works correctly, and combines the result. Every recursion needs a **base case** (a smallest version that is answered without a recursive call) and a **recursive case** (which reduces the problem towards the base case)." },
+            { "h": "The call stack" },
+            { "p": "Each call places a stack frame holding its parameters and local state. When a call returns, its frame is popped and control resumes in the caller. A recursion of depth `d` uses O(d) stack space, which is why very deep recursion can crash with a stack overflow." },
+            { "h": "How to reason about correctness" },
+            { "p": "Assume the recursive call on a smaller input works. Verify two things: the base case returns the correct answer, and the recursive case correctly combines the smaller answer into the current answer. If both hold, induction proves the whole function correct." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/recursion-and-backtracking/recursion-explained-basics-call-stack-and-examples",
+          "links": []
+        },
+        {
+          "slug": "recursion-parameterised",
+          "title": "Recursion Concepts with Parameters",
+          "type": "concept",
+          "question": "Understand parameterised recursion: carrying state through function parameters (like a running sum or index) instead of returning values, and when each style is natural.",
+          "examples": [],
+          "explanation": [
+            { "h": "Two recursion styles" },
+            { "p": "**Return-based:** the recursive call returns the answer for the subproblem, and the current call combines it with its own work. Example: `sum(n) = n + sum(n - 1)`. **Parameterised:** carry the running result in an argument (an accumulator) and finally use it at the base case. Example: `sumHelper(n, acc)` with `acc += n` and tail-style recursion." },
+            { "h": "When to prefer which" },
+            { "p": "Return-based reads most naturally for simple tail-of-induction problems. Parameterised style is useful when several pieces of state need to propagate (an index, a running string, or a boolean flag), or when you want to pass the result into another call directly without re-computing it." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/recursion-and-backtracking/parameterized-recursion-explained-with-simple-examples",
+          "links": []
+        },
+        {
+          "slug": "sum-of-first-n-numbers",
+          "title": "Sum of First N Numbers (Recursion)",
+          "type": "practice",
+          "question": "Given a non-negative integer n, return 1 + 2 + … + n using recursion. By convention the sum of the first 0 numbers is 0.",
+          "examples": [
+            { "input": "n = 5", "output": "15", "explanation": "1 + 2 + 3 + 4 + 5 = 15." },
+            { "input": "n = 0", "output": "0", "explanation": "Empty sum." }
+          ],
+          "explanation": [
+            { "h": "Approach: Return-based Recursion" },
+            { "p": "`sum(n) = n + sum(n - 1)` with the base case `sum(0) = 0`. Each call reduces `n` by 1 until the base case fires." },
+            { "h": "Algorithm" },
+            { "list": ["Function `sum(n)`:", "If `n == 0`, return 0.", "Return `n + sum(n - 1)`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n) — one call per value. **Space:** O(n) — depth of the recursion stack. A simple formula `n * (n + 1) / 2` gives O(1) in both." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/recursion-and-backtracking/sum-of-first-n-numbers-using-recursion",
+          "links": []
+        },
+        {
+          "slug": "factorial-recursive",
+          "title": "Factorial of a Given Number (Recursion)",
+          "type": "practice",
+          "question": "Given a non-negative integer n, return n! using recursion. By convention 0! = 1.",
+          "examples": [
+            { "input": "n = 5", "output": "120", "explanation": "5 × 4 × 3 × 2 × 1 = 120." },
+            { "input": "n = 0", "output": "1", "explanation": "By convention." }
+          ],
+          "explanation": [
+            { "h": "Approach: Return-based Recursion" },
+            { "p": "`fact(n) = n * fact(n - 1)` with the base case `fact(0) = 1`." },
+            { "h": "Algorithm" },
+            { "list": ["Function `fact(n)`:", "If `n == 0`, return 1.", "Return `n * fact(n - 1)`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n). **Space:** O(n) recursion depth. Use a 64-bit return type — 20! already exceeds 32-bit." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/recursion-and-backtracking/factorial-of-a-number-using-recursion",
+          "links": []
+        },
+        {
+          "slug": "sum-of-array-elements-ii",
+          "title": "Sum of Array Elements (Recursion)",
+          "type": "practice",
+          "question": "Given an integer array nums, return the sum of its elements using recursion (no loops).",
+          "examples": [
+            { "input": "nums = [1, 2, 3, 4]", "output": "10", "explanation": "1 + 2 + 3 + 4 = 10." },
+            { "input": "nums = []", "output": "0", "explanation": "Empty sum." }
+          ],
+          "explanation": [
+            { "h": "Approach: Index-Based Recursion" },
+            { "p": "`sumFrom(i)` returns the sum of `nums[i..n - 1]`. Base case: `i == n` → 0. Recursive case: `nums[i] + sumFrom(i + 1)`." },
+            { "h": "Algorithm" },
+            { "list": ["Function `sumFrom(i)`:", "If `i == n`, return 0.", "Return `nums[i] + sumFrom(i + 1)`.", "Call `sumFrom(0)` from `main`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n). **Space:** O(n) recursion depth." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/recursion-and-backtracking/sum-of-array-elements-ii",
+          "links": []
+        },
+        {
+          "slug": "reverse-a-string-i",
+          "title": "Reverse a String (Recursion)",
+          "type": "practice",
+          "question": "Given a character array s, reverse it in place using recursion (no loops).",
+          "examples": [
+            { "input": "s = ['h','e','l','l','o']", "output": "['o','l','l','e','h']", "explanation": "Characters reversed in place." }
+          ],
+          "explanation": [
+            { "h": "Approach: Two Pointers via Recursion" },
+            { "p": "A helper `rev(left, right)` swaps `s[left]` and `s[right]`, then recurses with `rev(left + 1, right - 1)`. Base case: `left >= right`." },
+            { "h": "Algorithm" },
+            { "list": ["Function `rev(left, right)`:", "If `left >= right`, return.", "Swap `s[left]` and `s[right]`; call `rev(left + 1, right - 1)`.", "Call `rev(0, n - 1)` from `main`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n). **Space:** O(n) recursion depth." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/recursion-and-backtracking/reverse-a-string-using-recursion",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/reverse-string/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "check-if-string-palindrome-recursive",
+          "title": "Check if String is Palindrome or Not (Recursion)",
+          "type": "practice",
+          "question": "Given a string s, return true if s is a palindrome (reads the same both ways) using recursion.",
+          "examples": [
+            { "input": "s = \"madam\"", "output": "true", "explanation": "Same forwards and backwards." },
+            { "input": "s = \"hello\"", "output": "false", "explanation": "'h' != 'o'." }
+          ],
+          "explanation": [
+            { "h": "Approach: Two-Pointer Recursion" },
+            { "p": "A helper `isPal(left, right)` compares `s[left]` and `s[right]`; if different, return false; otherwise recurse with the window shrunk inward. Base case: `left >= right` → true." },
+            { "h": "Algorithm" },
+            { "list": ["Function `isPal(left, right)`:", "If `left >= right`, return true.", "If `s[left] != s[right]`, return false.", "Return `isPal(left + 1, right - 1)`.", "Call `isPal(0, s.length - 1)`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n). **Space:** O(n) recursion depth." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/strings/check-whether-a-string-is-a-palindrome",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/valid-palindrome/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "check-if-number-is-prime-recursive",
+          "title": "Check if a Number is Prime or Not (Recursion)",
+          "type": "practice",
+          "question": "Given a positive integer n, return true if n is prime using recursion (no loops).",
+          "examples": [
+            { "input": "n = 7", "output": "true", "explanation": "Divisible only by 1 and 7." },
+            { "input": "n = 9", "output": "false", "explanation": "3 × 3 = 9." }
+          ],
+          "explanation": [
+            { "h": "Approach: Recursive Trial Division up to √n" },
+            { "p": "A helper `check(i)` tests whether any divisor in `[2, √n]` divides `n`. If `i * i > n`, return true; if `n % i == 0`, return false; else recurse with `check(i + 1)`." },
+            { "h": "Algorithm" },
+            { "list": ["If `n < 2`, return false.", "Function `check(i)`:", "If `i * i > n`, return true.", "If `n % i == 0`, return false.", "Return `check(i + 1)`.", "Call `check(2)`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(√n). **Space:** O(√n) recursion depth." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/maths-and-number-theory/check-if-a-number-is-prime-or-not",
+          "links": []
+        },
+        {
+          "slug": "reverse-an-array-ii",
+          "title": "Reverse an Array (Recursion)",
+          "type": "practice",
+          "question": "Given an integer array nums, reverse it in place using recursion.",
+          "examples": [
+            { "input": "nums = [1, 2, 3, 4, 5]", "output": "[5, 4, 3, 2, 1]", "explanation": "Elements reversed." }
+          ],
+          "explanation": [
+            { "h": "Approach: Two-Pointer Recursion" },
+            { "p": "Helper `rev(left, right)` swaps the endpoints and recurses with the window shrunk inward. Base case: `left >= right`." },
+            { "h": "Algorithm" },
+            { "list": ["Function `rev(left, right)`:", "If `left >= right`, return.", "Swap `nums[left]` and `nums[right]`; call `rev(left + 1, right - 1)`.", "Call `rev(0, n - 1)`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n). **Space:** O(n) recursion depth." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/recursion-and-backtracking/reversing-an-array-using-recursion",
+          "links": []
+        },
+        {
+          "slug": "check-array-sorted-ii",
+          "title": "Check if the Array is Sorted (Recursion)",
+          "type": "practice",
+          "question": "Given an integer array nums, return true if it is sorted in non-decreasing order, using recursion.",
+          "examples": [
+            { "input": "nums = [1, 2, 2, 3]", "output": "true", "explanation": "Every adjacent pair is in order." },
+            { "input": "nums = [1, 3, 2]", "output": "false", "explanation": "3 > 2 breaks the order." }
+          ],
+          "explanation": [
+            { "h": "Approach: Index-Based Recursion" },
+            { "p": "Helper `check(i)` verifies that the array from index `i` onwards is sorted. Base case: `i == n - 1` → true. Recursive step: if `nums[i] > nums[i + 1]`, return false; otherwise `check(i + 1)`." },
+            { "h": "Algorithm" },
+            { "list": ["If `n <= 1`, return true.", "Function `check(i)`:", "If `i == n - 1`, return true.", "If `nums[i] > nums[i + 1]`, return false.", "Return `check(i + 1)`.", "Call `check(0)`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(n). **Space:** O(n) recursion depth." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/arrays/check-if-an-array-is-sorted-in-ascending-order",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/check-if-array-is-sorted-and-rotated/", "difficulty": "Easy" }
+          ]
+        },
+        {
+          "slug": "sum-of-digits-recursive",
+          "title": "Sum of Digits in a Given Number (Recursion)",
+          "type": "practice",
+          "question": "Given a non-negative integer n, return the sum of its digits using recursion.",
+          "examples": [
+            { "input": "n = 1234", "output": "10", "explanation": "1 + 2 + 3 + 4 = 10." },
+            { "input": "n = 0", "output": "0", "explanation": "No digits to sum, by convention 0." }
+          ],
+          "explanation": [
+            { "h": "Approach: Recursion on Division by 10" },
+            { "p": "`sumDigits(n) = (n % 10) + sumDigits(n / 10)` with the base case `sumDigits(0) = 0`." },
+            { "h": "Algorithm" },
+            { "list": ["Function `sumDigits(n)`:", "If `n == 0`, return 0.", "Return `(n % 10) + sumDigits(n / 10)`."] },
+            { "h": "Complexity" },
+            { "p": "**Time:** O(log₁₀ n). **Space:** O(log₁₀ n) recursion depth." }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/recursion-and-backtracking/sum-of-digits-of-a-number-using-recursion",
+          "links": []
+        },
+        {
+          "slug": "fibonacci-number",
+          "title": "Fibonacci Number",
+          "type": "practice",
+          "question": "The Fibonacci sequence is defined by F(0) = 0, F(1) = 1, and F(n) = F(n - 1) + F(n - 2) for n >= 2. Given n, return F(n).",
+          "examples": [
+            { "input": "n = 4", "output": "3", "explanation": "F(0) = 0, F(1) = 1, F(2) = 1, F(3) = 2, F(4) = 3." },
+            { "input": "n = 7", "output": "13", "explanation": "0, 1, 1, 2, 3, 5, 8, 13." }
+          ],
+          "explanation": [
+            { "h": "Brute Force: Plain Recursion" },
+            { "p": "`fib(n) = fib(n - 1) + fib(n - 2)` with base cases `fib(0) = 0` and `fib(1) = 1`. **Time:** O(2^n) — the call tree branches twice at every node and recomputes the same subproblems many times. **Space:** O(n) recursion depth." },
+            { "h": "Better: Memoised Recursion" },
+            { "p": "Store already-computed `fib(k)` in an array. Each `k` is computed once. **Time:** O(n). **Space:** O(n)." },
+            { "h": "Optimal: Iterative, Two Variables" },
+            { "p": "Only the last two Fibonacci values are needed. Walk from 2 to `n` maintaining `prev` and `curr`. **Time:** O(n). **Space:** O(1)." },
+            { "h": "Algorithm" },
+            { "list": ["If `n < 2`, return `n`.", "`prev = 0`, `curr = 1`.", "For `i` from 2 to `n`: let `next = prev + curr`; `prev = curr`; `curr = next`.", "Return `curr`."] }
+          ],
+          "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/recursion-and-backtracking/fibonacci-number",
+          "links": [
+            { "platform": "leetcode", "url": "https://leetcode.com/problems/fibonacci-number/", "difficulty": "Easy" }
+          ]
+        }
+      ]
+    }
+  ]
+}
