@@ -11,6 +11,7 @@
           "slug": "selection-sort",
           "title": "Selection Sort",
           "type": "concept",
+          "label": "Basic",
           "question": "Given an integer array arr, sort its values from smallest to largest using selection sort. Selection sort finds the smallest value still left to sort and puts it in the next position.",
           "examples": [
             {
@@ -38,7 +39,6 @@
           ],
           "striverBlogUrl": "https://takeuforward.org/blogs/data-structure-and-algorithm/sorting/selection-sort-algorithm",
           "links": [
-            { "platform": "leetcode", "url": "https://leetcode.com/problems/sort-an-array/", "difficulty": "Medium" },
             { "platform": "gfg", "url": "https://www.geeksforgeeks.org/problems/selection-sort/1", "difficulty": "Easy" }
           ]
         },
@@ -46,6 +46,7 @@
           "slug": "bubble-sort",
           "title": "Bubble Sort",
           "type": "concept",
+          "label": "Core",
           "question": "An integer array arr is given. Rearrange all values in non-decreasing order by applying the bubble sort algorithm. During every pass, adjacent values must be compared. Whenever a left value is greater than a right value, both values must be swapped. Return the sorted array.",
           "examples": [
             {
@@ -85,6 +86,7 @@
           "slug": "insertion-sort",
           "title": "Insertion Sort",
           "type": "concept",
+          "label": "Core",
           "question": "An integer array arr is given. Rearrange all values in non-decreasing order by applying the insertion sort algorithm. During every pass, the current value from the unsorted part must be inserted into the correct position inside the sorted prefix. Return the sorted array.",
           "examples": [
             {
@@ -124,6 +126,7 @@
           "slug": "merge-sort",
           "title": "Merge Sort",
           "type": "concept",
+          "label": "Core",
           "question": "Given an array arr, the task is to sort its elements from smallest to largest using merge sort. Merge sort is a sorting algorithm that follows the divide-and-conquer approach. It divides the array into smaller parts until each part contains one element, then merges these parts back together in sorted order.",
           "examples": [
             {
@@ -159,6 +162,7 @@
           "slug": "quick-sort",
           "title": "Quick Sort",
           "type": "concept",
+          "label": "Core",
           "question": "An integer array arr is given. Rearrange all values in non-decreasing order by applying the Quick Sort algorithm. During every partition step, one pivot value must be selected and placed at the correct sorted position. Values smaller than or equal to the pivot are moved toward the left side, and greater values are moved toward the right side. Return the sorted array.",
           "examples": [
             {
@@ -193,6 +197,7 @@
           "slug": "recursive-bubble-sort",
           "title": "Recursive Bubble Sort",
           "type": "concept",
+          "label": "Core",
           "question": "Given an array of integers nums, arrange its elements in non-decreasing order using Recursive Bubble Sort and not any built-in sorting functions. Non-decreasing order means that each number is greater than or equal to the number before it.",
           "examples": [
             {
@@ -226,6 +231,7 @@
           "slug": "recursive-insertion-sort",
           "title": "Recursive Insertion Sort",
           "type": "concept",
+          "label": "Core",
           "question": "Given an array of integers nums, arrange its elements in non-decreasing order using recursive Insertion Sort. Use recursion for both sorting and inserting, without loops or built-in sorting functions.",
           "examples": [
             {

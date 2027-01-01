@@ -1,5 +1,5 @@
 // The "paste this into your own LLM" template rendered on every Beginner DSA topic page.
-// Keep {{LANGUAGE}} and {{QUESTION}} as the only two placeholders — the UI fills them in.
+// {{TITLE}}, {{QUESTION}} and {{LANGUAGE}} are the placeholders — the UI fills them in.
 
 export const LANGUAGES = [
   { id: 'cpp', label: 'C++' },
@@ -9,22 +9,40 @@ export const LANGUAGES = [
   { id: 'javascript', label: 'JavaScript' },
 ];
 
-export const PROMPT_TEMPLATE = `Act as an experienced Data Structures and Algorithms instructor. Explain the given problem or algorithm in a clear, structured, beginner-friendly way. Assume I understand basic programming but may be new to the underlying concept.
+// LANGUAGE → the short token used in YouTube search queries (no spaces, lowercase-ish).
+const YT_LANG_SLUG = {
+  cpp: 'C%2B%2B',
+  java: 'Java',
+  python: 'python',
+  c: 'C',
+  javascript: 'JavaScript',
+};
+
+export function youtubeSearchUrl(title, languageId) {
+  const lang = YT_LANG_SLUG[languageId] ?? '';
+  const raw = lang ? `${title} in ${lang} dsa for beginners` : `${title} dsa for beginners`;
+  return `https://www.youtube.com/results?search_query=${raw.replace(/ /g, '+')}`;
+}
+
+export const PROMPT_TEMPLATE = `Act as an experienced Data Structures and Algorithms instructor. I am studying the topic/algorithm titled "{{TITLE}}". Explain THAT specific topic/algorithm — not a generic solution to the problem — in a clear, structured, beginner-friendly way. Assume I understand basic programming but may be new to the underlying concept.
+
+If the problem below is a general one (for example "sort an array") but the title names a specific algorithm (for example "Selection Sort"), your explanation, dry run and code must use that named algorithm, even if it is not the most efficient way to solve the problem.
+
 Follow this exact structure:
 
 1. Title
-Give a short, meaningful title for the problem or algorithm.
+Give a short, meaningful title — usually the same as "{{TITLE}}".
 
 2. Problem Understanding
 Explain in simple words:
-- What the problem is asking.
+- What the problem/algorithm is asking or doing.
 - What the input and expected output represent.
 - Any important constraints or observations.
 - A small example to make the objective clear, if needed.
 
 3. Approach (Algorithm)
-Explain the solution step by step:
-- Start with the main intuition: how should I think about this problem?
+Explain the solution step by step, using the named algorithm "{{TITLE}}":
+- Start with the main intuition: how should I think about this?
 - Explain the algorithm's logic in a sequence of simple steps.
 - Explain why each step is necessary.
 - Mention important observations or patterns.
@@ -40,7 +58,7 @@ Walk through a complete example step by step.
 - Show the final output and how it was obtained.
 
 5. Solution in {{LANGUAGE}}
-Provide a complete, clean, and executable solution in the specified programming language.
+Provide a complete, clean, and executable solution in the specified programming language, implementing the named algorithm "{{TITLE}}".
 - Use readable variable names.
 - Add comments for important or non-obvious steps.
 - Follow standard coding conventions.
@@ -49,7 +67,7 @@ Provide a complete, clean, and executable solution in the specified programming 
 - Ensure the code handles the given constraints and edge cases.
 
 6. Complexity Analysis
-Explain both time and space complexity.
+Explain both time and space complexity for the named algorithm "{{TITLE}}".
 Include:
 - Time complexity: Best, Average, and Worst case, wherever applicable.
 - Space complexity: Auxiliary space used by the algorithm.
@@ -57,7 +75,7 @@ Include:
 Do not just state Big-O values; explain where they come from.
 
 7. Alternative Approaches and Comparison
-Check whether other algorithms or approaches can solve the same problem.
+Briefly mention other well-known algorithms that solve the same problem and compare them with "{{TITLE}}".
 - Include only relevant alternatives.
 - Explain each alternative briefly.
 - Compare the approaches in a table using these criteria wherever applicable:
@@ -68,12 +86,12 @@ Check whether other algorithms or approaches can solve the same problem.
   - In-place or Extra Space
   - Main Advantage
   - Limitation
-- Clearly identify the recommended approach and explain why it is preferable under the given constraints.
+- State when "{{TITLE}}" is the preferred choice and when a different algorithm would be better.
 - Do not invent alternatives or force a comparison when no meaningful alternative exists. In that case, state that no significant alternative is necessary.
 
 8. Key Takeaways
 End with a concise revision section containing:
-- The core intuition to remember.
+- The core intuition to remember about "{{TITLE}}".
 - The most important observation or pattern.
 - Common mistakes or pitfalls.
 - When this approach is useful.
@@ -88,12 +106,18 @@ Explanation Guidelines:
 - Avoid unnecessary theory, repetition, and overly complicated explanations.
 
 Input
-Problem / Algorithm:
+Topic / Algorithm:
+{{TITLE}}
+
+Problem statement (as given to me):
 {{QUESTION}}
 
 Programming Language:
 {{LANGUAGE}}`;
 
-export function fillPrompt(question, language) {
-  return PROMPT_TEMPLATE.replaceAll('{{QUESTION}}', question).replaceAll('{{LANGUAGE}}', language);
+export function fillPrompt(title, question, language) {
+  return PROMPT_TEMPLATE
+    .replaceAll('{{TITLE}}', title)
+    .replaceAll('{{QUESTION}}', question)
+    .replaceAll('{{LANGUAGE}}', language);
 }

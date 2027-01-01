@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { ArrowLeft, ArrowRight, Bookmark, BookOpenCheck, ExternalLink, FileText, History, SquarePen } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, BookOpenCheck, ExternalLink, FileText, History, PlaySquare, SquarePen } from 'lucide-react';
 import Breadcrumb from '../components/common/Breadcrumb.jsx';
 import CopyButton from '../components/core/CopyButton.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import NoteBody from '../components/core/NoteBody.jsx';
 import NotesModal from '../components/sheet/NotesModal.jsx';
 import { TOPIC_NOTES_SCHEMA } from '../content/topicNotesSchema.js';
-import { LANGUAGES, fillPrompt } from '../content/beginnerDsa/promptTemplate.js';
+import { LANGUAGES, fillPrompt, youtubeSearchUrl } from '../content/beginnerDsa/promptTemplate.js';
 import { useProgress } from '../context/ProgressContext.jsx';
 import { usePersistentState } from '../hooks/usePersistentState.js';
 import { loadBeginnerDsa } from '../lib/beginnerDsa.js';
@@ -46,7 +46,12 @@ export default function BeginnerDsaTopicPage() {
   const entry = progress.get(item.key);
 
   const languageLabel = useMemo(() => LANGUAGES.find((l) => l.id === lang)?.label ?? 'C++', [lang]);
-  const prompt = useMemo(() => fillPrompt(item.question, languageLabel), [item.question, languageLabel]);
+  const prompt = useMemo(
+    () => fillPrompt(item.title, item.question, languageLabel),
+    [item.title, item.question, languageLabel],
+  );
+  const ytUrl = useMemo(() => youtubeSearchUrl(item.title, lang), [item.title, lang]);
+  const ytLabel = `Youtube search: ${item.title} in ${languageLabel} DSA for beginners`;
 
   return (
     <div className="page problem-page">
@@ -60,39 +65,56 @@ export default function BeginnerDsaTopicPage() {
 
       <div className="problem-layout is-single">
         <article className="problem-main">
-          <header className="problem-head">
-            <p className="problem-module">
-              Step {item.stepTitle ? `· ${item.stepTitle}` : ''}{item.lecTitle ? ` · ${item.lecTitle}` : ''}
-            </p>
-            <h1>{item.title}</h1>
-            <div className="problem-actions">
-              <button
-                type="button"
-                className={`btn${entry.done ? ' btn-success' : ''}`}
-                onClick={() => progress.toggleRead(item.key)}
-                aria-pressed={entry.done}
-              >
-                <BookOpenCheck size={15} /> {entry.done ? 'Read' : 'Mark as read'}
-              </button>
-              <button
-                type="button"
-                className={`btn${entry.revised ? ' btn-success' : ''}`}
-                onClick={() => progress.toggleRevised(item.key)}
-                aria-pressed={entry.revised}
-              >
-                <History size={15} /> {entry.revised ? 'Revised' : 'Mark as revised'}
-              </button>
-              <button type="button" className="btn" onClick={() => setNotesOpen(true)}>
-                <SquarePen size={15} /> {entry.hasNotes ? 'Edit my notes' : 'Add my notes'}
-              </button>
-              <button
-                type="button"
-                className={`btn${entry.saved ? ' is-saved' : ''}`}
-                onClick={() => progress.toggleSaved(item.key)}
-                aria-pressed={entry.saved}
-              >
-                <Bookmark size={15} fill={entry.saved ? 'currentColor' : 'none'} /> {entry.saved ? 'Saved' : 'Save'}
-              </button>
+          <header className="problem-head is-sticky">
+            <div className="problem-head-inner">
+              <p className="problem-module">
+                Step {item.stepTitle ? `· ${item.stepTitle}` : ''}{item.lecTitle ? ` · ${item.lecTitle}` : ''}
+              </p>
+              <h1>
+                {item.title}
+                {item.label && (
+                  <span className={`label-pill label-${item.label.toLowerCase()}`}>{item.label}</span>
+                )}
+              </h1>
+              <div className="problem-actions">
+                <button
+                  type="button"
+                  className={`btn${entry.done ? ' btn-success' : ''}`}
+                  onClick={() => progress.toggleRead(item.key)}
+                  aria-pressed={entry.done}
+                >
+                  <BookOpenCheck size={15} /> {entry.done ? 'Read' : 'Mark as read'}
+                </button>
+                <button
+                  type="button"
+                  className={`btn${entry.revised ? ' btn-success' : ''}`}
+                  onClick={() => progress.toggleRevised(item.key)}
+                  aria-pressed={entry.revised}
+                >
+                  <History size={15} /> {entry.revised ? 'Revised' : 'Mark as revised'}
+                </button>
+                <button type="button" className="btn" onClick={() => setNotesOpen(true)}>
+                  <SquarePen size={15} /> {entry.hasNotes ? 'Edit my notes' : 'Add my notes'}
+                </button>
+                <button
+                  type="button"
+                  className={`btn${entry.saved ? ' is-saved' : ''}`}
+                  onClick={() => progress.toggleSaved(item.key)}
+                  aria-pressed={entry.saved}
+                >
+                  <Bookmark size={15} fill={entry.saved ? 'currentColor' : 'none'} /> {entry.saved ? 'Saved' : 'Save'}
+                </button>
+                <a
+                  href={ytUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-youtube"
+                  title={ytLabel}
+                  aria-label={ytLabel}
+                >
+                  <PlaySquare size={15} /> YouTube
+                </a>
+              </div>
             </div>
           </header>
 
@@ -134,7 +156,7 @@ export default function BeginnerDsaTopicPage() {
             </div>
             <p className="hint">
               Pick your language, then paste this into your favourite LLM. It asks for a beginner-friendly explanation
-              with intuition, dry run, code and complexity.
+              with intuition, dry run, code and complexity — tailored to the named algorithm.
             </p>
             <div className="dsa-lang-tabs" role="tablist" aria-label="Programming language">
               {LANGUAGES.map((l) => (

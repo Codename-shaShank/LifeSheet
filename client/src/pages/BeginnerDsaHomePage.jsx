@@ -1,17 +1,21 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { Bookmark, Check, ChevronDown, ChevronRight, ExternalLink, FileText, SquarePen } from 'lucide-react';
+import { Bookmark, Check, ChevronDown, ChevronRight, Code, FileText, PlaySquare, SquarePen } from 'lucide-react';
 import Breadcrumb from '../components/common/Breadcrumb.jsx';
 import ProgressBar from '../components/common/ProgressBar.jsx';
 import NotesModal from '../components/sheet/NotesModal.jsx';
 import { TOPIC_NOTES_SCHEMA } from '../content/topicNotesSchema.js';
+import { youtubeSearchUrl } from '../content/beginnerDsa/promptTemplate.js';
 import { useProgress } from '../context/ProgressContext.jsx';
 import { usePersistentSet } from '../hooks/usePersistentState.js';
+import { platformOf } from '../lib/platforms.js';
 import { beginnerDsaStats, loadBeginnerDsa } from '../lib/beginnerDsa.js';
 
-const PLATFORM_LABEL = { leetcode: 'LC', gfg: 'GFG', codeforces: 'CF', codingninjas: 'CN' };
-
 function ItemRow({ item, entry, onToggleRead, onToggleSaved, onOpenNotes }) {
+  const link = item.links?.[0];
+  const platform = link ? platformOf(link.platform) : null;
+  const ytUrl = youtubeSearchUrl(item.title, null);
+
   return (
     <li className="problem-row">
       <label className="checkbox">
@@ -30,7 +34,11 @@ function ItemRow({ item, entry, onToggleRead, onToggleSaved, onOpenNotes }) {
         {item.title}
       </Link>
 
-      {item.type === 'concept' ? (
+      {item.label && (
+        <span className={`label-pill label-${item.label.toLowerCase()}`}>{item.label}</span>
+      )}
+
+      {item.type === 'concept' && !item.label ? (
         <span className="difficulty-pill d-read">Concept</span>
       ) : entry.revised ? (
         <span className="difficulty-pill d-easy">Revised</span>
@@ -39,20 +47,35 @@ function ItemRow({ item, entry, onToggleRead, onToggleSaved, onOpenNotes }) {
       ) : null}
 
       <div className="row-actions">
-        <Link to={`/beginner-dsa/${item.slug}`} className="icon-btn" aria-label="Open" title="Open">
+        <a
+          href={ytUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="icon-btn icon-youtube"
+          title={`Youtube search: ${item.title} DSA for beginners`}
+          aria-label="Search this on YouTube"
+        >
+          <PlaySquare size={16} strokeWidth={1.8} />
+        </a>
+        <Link to={`/beginner-dsa/${item.slug}`} className="icon-btn" aria-label="Open explanation" title="Open explanation">
           <FileText size={16} strokeWidth={1.8} />
         </Link>
-        {item.links?.[0] && (
+        {link ? (
           <a
-            href={item.links[0].url}
+            href={link.url}
             target="_blank"
             rel="noopener noreferrer"
             className="icon-btn"
-            title={`Practice on ${PLATFORM_LABEL[item.links[0].platform] ?? item.links[0].platform}`}
-            aria-label={`Practice on ${item.links[0].platform}`}
+            style={{ color: platform.color }}
+            title={`Practice on ${platform.label}`}
+            aria-label={`Practice on ${platform.label}`}
           >
-            <ExternalLink size={16} strokeWidth={1.8} />
+            <Code size={16} strokeWidth={2} />
           </a>
+        ) : (
+          <span className="icon-btn is-disabled" title="No practice link for this item" aria-hidden="true">
+            <Code size={16} strokeWidth={2} />
+          </span>
         )}
         <button
           type="button"
